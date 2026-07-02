@@ -41,6 +41,7 @@ Bootable: yes. Offline-first: yes. Cloud dependencies: none.
 - Knowledge Pack Manager: Pack Details screen between Pack List and Navigator.
 - Knowledge Pack Index consumption with graceful fallback (Sprint 015).
 - Metadata-first search: indexed metadata is searched before Markdown bodies are read (Sprint 016).
+- Knowledge search filters: `pack:`, `tag:`, `title:`, `body:`, `meta:` prefixes narrow results (Sprint 017).
 
 ## Foundry
 
@@ -67,22 +68,24 @@ Bootable: yes. Offline-first: yes. Cloud dependencies: none.
 - Sprint 013: Knowledge Navigator for nested packs.
 - Sprint 014: Knowledge Pack Manager (Pack Details).
 - Sprint 015: Knowledge Pack Index (Foundry-generated `index.json`, Runtime consumption + fallback).
-- Sprint 016: Global Indexed Search (metadata-first search, deferred Markdown reads, identical results). **Current.**
+- Sprint 016: Global Indexed Search (metadata-first search, deferred Markdown reads, identical results).
+- Sprint 017: Knowledge Search Filters (`pack:`/`tag:`/`title:`/`body:`/`meta:` prefixes; unfiltered search unchanged). **Current.**
 
 ---
 
-# Current Sprint — Sprint 016
+# Current Sprint — Sprint 017
 
-Goal: Improve Runtime search performance by using Knowledge Pack indexes before
-reading Markdown documents, while maintaining identical search results.
+Goal: Add simple keyboard-driven search filters while preserving the existing
+search experience when no filter is used.
 
-Outcome: Search tests indexed metadata (title, tags, author, revision, summary)
-first and reads a Markdown body only when metadata does not match. Metadata-only
-searches perform no document reads. Result set, ordering, previews, Operator
-Memory, Navigator, and Pack Details are unchanged.
+Outcome: A leading `pack:`, `tag:`, `title:`, `body:`, or `meta:` prefix narrows
+Knowledge search; metadata filters read no Markdown, `body:` reads bodies, and
+`pack:<id>` alone browses a pack. Unknown prefixes (and colons in ordinary
+queries) remain literal searches. Result ordering, Operator Memory, Navigator,
+and Pack Details are unchanged.
 
-Prior sprint (015): Runtime consumes `index.json` when present and falls back to
-recursive Markdown discovery when absent, with no pack regeneration required.
+Prior sprint (016): search tests indexed metadata first and reads a Markdown body
+only when metadata does not match, with identical results.
 
 ---
 
@@ -92,4 +95,41 @@ recursive Markdown discovery when absent, with no pack regeneration required.
 - No SQLite, databases, cloud services, or boot-script changes.
 - Pi-specific hardware fields may show `n/a` when developing on Windows.
 
-End of Document.
+# Major Milestones
+
+## Phase I — Runtime Foundation
+
+Status: Complete
+
+Completed through early architecture, screen routing, themes, widgets, Field Document Viewer, Operator Memory, and stable appliance behavior.
+
+## Phase II — Knowledge Platform
+
+Status: Complete as of v0.17.0-alpha
+
+Completed:
+
+- Knowledge Packs
+- AEGIS Foundry
+- TXT / Markdown / PDF ingestion
+- Pack validation
+- Pack specifications
+- Recursive Knowledge loading
+- Knowledge Navigator
+- Knowledge Pack Manager
+- Pack indexes
+- Indexed search
+- Search filters
+
+## Phase III — Operational Capabilities
+
+Status: Beginning with Sprint 018
+
+Focus:
+
+- Plugin Framework
+- Communications
+- GPS
+- Weather
+- Maps
+- Radio integrations
