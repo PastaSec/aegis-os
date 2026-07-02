@@ -43,6 +43,7 @@ Knowledge Packs. Change them only with a corresponding architecture update.
 - `docs/PACK_SPEC.md` — Knowledge Pack layout, manifest, front matter, and `index.json`.
 - `docs/RUNTIME_SPEC.md` — Runtime responsibilities and consumption contract.
 - `docs/FOUNDRY_SPEC.md` — Foundry responsibilities, import, index generation, and validation.
+- `docs/PLUGIN_SPEC.md` — plugin layout, `plugin.yaml` manifest, discovery, and safety.
 
 ---
 
@@ -58,6 +59,7 @@ Knowledge Packs. Change them only with a corresponding architecture update.
 - `aegis/knowledge.py` — Knowledge Pack loading, index consumption, and search.
 - `aegis/operator.py` — Operator Memory (recent, favorites, reading position).
 - `aegis/search.py` — universal search across Knowledge, Journal, Inventory.
+- `aegis/plugins.py` — plugin metadata model, manifest validation, and discovery.
 
 ---
 
@@ -76,6 +78,7 @@ Knowledge Packs. Change them only with a corresponding architecture update.
 # Content and State
 
 - `knowledge/packs/<id>/` — deployed Knowledge Packs (`manifest.yaml`, `index.json`, `docs/`).
+- `plugins/<id>/` — installed plugins (`plugin.yaml`); may be empty.
 - `journal/`, `inventory/` — plain-file capability data.
 - `state/operator.json` — Operator Memory persistence.
 
@@ -86,6 +89,6 @@ Knowledge Packs. Change them only with a corresponding architecture update.
 - `docs/SPRINT_xxx.md` — per-sprint definition.
 - `.aegis/prompts/sprint-xxx.md` — per-sprint implementation prompt.
 
-Current sprint: **Sprint 015 — Knowledge Pack Index**.
+Current sprint: **Sprint 018 — Plugin Framework**.
 
 End of Document.

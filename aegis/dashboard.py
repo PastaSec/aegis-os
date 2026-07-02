@@ -8,6 +8,7 @@ from aegis.journal import categories as journal_categories, entries as journal_e
 from aegis.knowledge import load_document, load_packs
 from aegis.models.document_viewer import DocumentViewState
 from aegis.models.knowledge_navigator import navigator_entries, parent_path, root_path
+from aegis.plugins import discover_plugins
 from aegis.operator import (
     get_position,
     load_operator_state,
@@ -84,6 +85,7 @@ class AegisDashboard(App):
         self.selected = 0
 
         self.packs = []
+        self.plugins = []
         self.journal_categories = []
         self.inventory_categories = []
         self.operator_state = load_operator_state()
@@ -130,6 +132,7 @@ class AegisDashboard(App):
 
     def refresh_data(self) -> None:
         self.packs = load_packs()
+        self.plugins = discover_plugins()
         self.journal_categories = journal_categories()
         self.inventory_categories = inventory_categories()
         self.operator_state = load_operator_state()
@@ -426,7 +429,7 @@ class AegisDashboard(App):
             self.write(render_hardware_screen(state))
 
         elif self.view == "system":
-            self.write(render_system_screen())
+            self.write(render_system_screen(self.plugins))
 
         elif self.view == "placeholder":
             self.write(render_placeholder_screen())
