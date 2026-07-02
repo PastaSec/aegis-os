@@ -40,6 +40,7 @@ Bootable: yes. Offline-first: yes. Cloud dependencies: none.
 - Knowledge Navigator for nested pack folders.
 - Knowledge Pack Manager: Pack Details screen between Pack List and Navigator.
 - Knowledge Pack Index consumption with graceful fallback (Sprint 015).
+- Metadata-first search: indexed metadata is searched before Markdown bodies are read (Sprint 016).
 
 ## Foundry
 
@@ -65,18 +66,23 @@ Bootable: yes. Offline-first: yes. Cloud dependencies: none.
 - Sprint 012: recursive Knowledge Pack loading.
 - Sprint 013: Knowledge Navigator for nested packs.
 - Sprint 014: Knowledge Pack Manager (Pack Details).
-- Sprint 015: Knowledge Pack Index (Foundry-generated `index.json`, Runtime consumption + fallback). **Current.**
+- Sprint 015: Knowledge Pack Index (Foundry-generated `index.json`, Runtime consumption + fallback).
+- Sprint 016: Global Indexed Search (metadata-first search, deferred Markdown reads, identical results). **Current.**
 
 ---
 
-# Current Sprint — Sprint 015
+# Current Sprint — Sprint 016
 
-Goal: Introduce Foundry-generated Knowledge Pack indexes while preserving
-complete Runtime compatibility.
+Goal: Improve Runtime search performance by using Knowledge Pack indexes before
+reading Markdown documents, while maintaining identical search results.
 
-Outcome: Runtime consumes `index.json` when present and falls back to recursive
-Markdown discovery when absent. Existing packs continue working without
-regeneration. Search, Operator Memory, Navigator, and Pack Details are preserved.
+Outcome: Search tests indexed metadata (title, tags, author, revision, summary)
+first and reads a Markdown body only when metadata does not match. Metadata-only
+searches perform no document reads. Result set, ordering, previews, Operator
+Memory, Navigator, and Pack Details are unchanged.
+
+Prior sprint (015): Runtime consumes `index.json` when present and falls back to
+recursive Markdown discovery when absent, with no pack regeneration required.
 
 ---
 

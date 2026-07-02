@@ -48,7 +48,6 @@ def _search_knowledge_document(source: str, doc, query: str) -> SearchResult | N
             doc.summary,
         ]
     ).lower()
-    body = doc.body or read_document(doc.path)
 
     if query in metadata_text:
         return SearchResult(
@@ -59,6 +58,9 @@ def _search_knowledge_document(source: str, doc, query: str) -> SearchResult | N
             preview=(doc.summary or doc.title)[:80],
             tags=doc.tags,
         )
+
+    # Metadata did not match: read the Markdown body only now (lazy).
+    body = doc.body or read_document(doc.path)
 
     for idx, line in enumerate(body.splitlines(), start=1):
         if query in line.lower():
