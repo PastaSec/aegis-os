@@ -42,6 +42,7 @@ Bootable: yes. Offline-first: yes. Cloud dependencies: none.
 - Knowledge Pack Index consumption with graceful fallback (Sprint 015).
 - Metadata-first search: indexed metadata is searched before Markdown bodies are read (Sprint 016).
 - Knowledge search filters: `pack:`, `tag:`, `title:`, `body:`, `meta:` prefixes narrow results (Sprint 017).
+- Plugin framework: metadata model, `plugin.yaml` discovery, and a read-only System-screen registry (Sprint 018).
 
 ## Foundry
 
@@ -69,23 +70,25 @@ Bootable: yes. Offline-first: yes. Cloud dependencies: none.
 - Sprint 014: Knowledge Pack Manager (Pack Details).
 - Sprint 015: Knowledge Pack Index (Foundry-generated `index.json`, Runtime consumption + fallback).
 - Sprint 016: Global Indexed Search (metadata-first search, deferred Markdown reads, identical results).
-- Sprint 017: Knowledge Search Filters (`pack:`/`tag:`/`title:`/`body:`/`meta:` prefixes; unfiltered search unchanged). **Current.**
+- Sprint 017: Knowledge Search Filters (`pack:`/`tag:`/`title:`/`body:`/`meta:` prefixes; unfiltered search unchanged).
+- Sprint 018: Plugin Framework (metadata/discovery only; read-only System registry; no operational plugins). **Current.**
 
 ---
 
-# Current Sprint — Sprint 017
+# Current Sprint — Sprint 018
 
-Goal: Add simple keyboard-driven search filters while preserving the existing
-search experience when no filter is used.
+Goal: Introduce a lightweight plugin framework so future operational
+capabilities can be added without modifying the Runtime core.
 
-Outcome: A leading `pack:`, `tag:`, `title:`, `body:`, or `meta:` prefix narrows
-Knowledge search; metadata filters read no Markdown, `body:` reads bodies, and
-`pack:<id>` alone browses a pack. Unknown prefixes (and colons in ordinary
-queries) remain literal searches. Result ordering, Operator Memory, Navigator,
-and Pack Details are unchanged.
+Outcome: Runtime discovers plugins under `plugins/` via a `plugin.yaml` manifest,
+validates their metadata, and registers them in a read-only registry surfaced on
+the System screen (`Plugins: N`). No plugin code is executed, no operational
+plugins ship, and the Home menu, router, and all existing capabilities are
+unchanged. Broken or malformed plugins are skipped and never break startup; an
+empty `plugins/` directory shows `Plugins: 0`.
 
-Prior sprint (016): search tests indexed metadata first and reads a Markdown body
-only when metadata does not match, with identical results.
+Prior sprint (017): a leading `pack:`/`tag:`/`title:`/`body:`/`meta:` prefix
+narrows Knowledge search, while unfiltered search is unchanged.
 
 ---
 
