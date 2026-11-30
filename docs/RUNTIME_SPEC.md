@@ -107,6 +107,9 @@ When loading a Knowledge Pack, Runtime:
 2. If `index.json` is present, valid, and of a recognized schema, builds the
    document list from the index. Document bodies are read on demand.
 3. Otherwise falls back to recursive Markdown discovery under `docs/**/*.md`.
+   When an index is used, any `docs/**/*.md` file missing from it is still
+   loaded (Sprint 018.1), so a stale index never hides a document. Foundry
+   `validate` warns about the stale index; `generate-index` refreshes it.
 4. Opens Markdown only when the operator selects or searches a document.
 
 Fallback is mandatory. An absent, unreadable, or unrecognized index must never

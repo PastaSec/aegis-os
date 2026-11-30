@@ -159,6 +159,22 @@ def discover_documents(docs_dir: Path, pack_name: str) -> list[Document]:
     return documents
 
 
+def unindexed_documents(docs_dir: Path, indexed: list[Document], pack_name: str) -> list[Document]:
+    """Load Markdown documents present under docs/ but missing from index.json.
+
+    Guards against a stale index silently hiding documents. Only file paths
+    are listed; front matter is read just for the missing documents.
+    """
+    if not docs_dir.exists():
+        return []
+    known = {doc.path.resolve() for doc in indexed}
+    return [
+        load_document(path, pack_name)
+        for path in sorted(docs_dir.rglob("*.md"))
+        if path.resolve() not in known
+    ]
+
+
 def load_pack(pack_path: Path) -> KnowledgePack | None:
     manifest_path = pack_path / "manifest.yaml"
     if not manifest_path.exists():
@@ -171,6 +187,8 @@ def load_pack(pack_path: Path) -> KnowledgePack | None:
     documents = index_documents(pack_path, pack_name)
     if documents is None:
         documents = discover_documents(docs_dir, pack_name)
+    else:
+        documents += unindexed_documents(docs_dir, documents, pack_name)
 
     return KnowledgePack(
         name=data.get("name", pack_path.name),
