@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aegis-os"
-version = "0.1.0a1"
+version = "0.18.1a0"
 description = "Autonomous Emergency & General Information System"
 readme = "README.md"
 requires-python = ">=3.11"

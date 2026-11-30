@@ -1,4 +1,5 @@
 from aegis.plugins import Plugin
+from aegis.version import runtime_version
 from aegis.widgets.frame import render_frame
 
 
@@ -14,7 +15,7 @@ def _plugin_lines(plugins: list[Plugin] | None) -> str:
 
 def render_system_screen(plugins: list[Plugin] | None = None) -> str:
     body = (
-        "AEGIS OS v0.3.0-alpha\n"
+        f"AEGIS OS {runtime_version()}\n"
         "Mode: Field Terminal\n\n"
         "Update, backup, restore,\n"
         "logs, and configuration\n"
