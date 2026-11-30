@@ -14,3 +14,9 @@
 - Preserve exact operator appearance before adding visual variation.
 - Runtime theme switching should be deferred until the base theme layer is stable.
 - Small, focused sprints reduce risk.
+## Sprint 018.1 — Stabilization
+
+- Run a QA pass between sprints; it caught three defects the sprint checks missed.
+- Keep one source of truth for the version (`VERSION`); never hardcode it in screens.
+- An index is a cache, not the contract: Runtime must never hide a document that exists on disk.
+- Mark sprint documents Complete in the same commit that finishes the sprint.

@@ -1,7 +1,7 @@
 # AEGIS OS
 # State of the Project
 
-Version: v0.15.0-alpha
+Version: v0.18.1-alpha
 Status: Living Document
 
 ---
@@ -71,24 +71,25 @@ Bootable: yes. Offline-first: yes. Cloud dependencies: none.
 - Sprint 015: Knowledge Pack Index (Foundry-generated `index.json`, Runtime consumption + fallback).
 - Sprint 016: Global Indexed Search (metadata-first search, deferred Markdown reads, identical results).
 - Sprint 017: Knowledge Search Filters (`pack:`/`tag:`/`title:`/`body:`/`meta:` prefixes; unfiltered search unchanged).
-- Sprint 018: Plugin Framework (metadata/discovery only; read-only System registry; no operational plugins). **Current.**
+- Sprint 018: Plugin Framework (metadata/discovery only; read-only System registry; no operational plugins).
+- Sprint 018.1: Stabilization (unique plugin ids, `VERSION` as single version source, stale-index guard, doc status cleanup). **Current.**
 
 ---
 
-# Current Sprint — Sprint 018
+# Current Sprint — Sprint 018.1
 
-Goal: Introduce a lightweight plugin framework so future operational
-capabilities can be added without modifying the Runtime core.
+Goal: Fix defects found in a post-018 QA pass and align versioning and sprint
+documentation before Phase III operational plugins begin.
 
-Outcome: Runtime discovers plugins under `plugins/` via a `plugin.yaml` manifest,
-validates their metadata, and registers them in a read-only registry surfaced on
-the System screen (`Plugins: N`). No plugin code is executed, no operational
-plugins ship, and the Home menu, router, and all existing capabilities are
-unchanged. Broken or malformed plugins are skipped and never break startup; an
-empty `plugins/` directory shows `Plugins: 0`.
+Outcome: duplicate plugin ids register once (first in directory order wins);
+the System screen reads its version from `VERSION` (falls back to `unknown`);
+Runtime loads any `docs/**/*.md` file missing from a stale `index.json` instead
+of hiding it; `VERSION` and `pyproject.toml` agree on v0.18.1-alpha; Sprint
+015–018 documents are marked Complete. No new capabilities, no boot-script,
+Foundry, or Knowledge Pack content changes.
 
-Prior sprint (017): a leading `pack:`/`tag:`/`title:`/`body:`/`meta:` prefix
-narrows Knowledge search, while unfiltered search is unchanged.
+Prior sprint (018): Runtime discovers plugins under `plugins/` via `plugin.yaml`
+and lists them read-only on the System screen (`Plugins: N`).
 
 ---
 
