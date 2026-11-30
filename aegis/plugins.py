@@ -86,7 +86,9 @@ def discover_plugins(root: Path = PLUGINS_DIR) -> list[Plugin]:
     """Discover installed plugins under ``root``.
 
     Discovery never raises: unreadable directories, dotfiles, and invalid
-    plugins are skipped. Results are sorted by plugin id for determinism.
+    plugins are skipped. Plugin ids are unique (case-insensitive): when two
+    directories declare the same id, the first in directory order wins and
+    later duplicates are skipped. Results are sorted by plugin id.
     """
     try:
         if not root.exists() or not root.is_dir():
@@ -96,6 +98,7 @@ def discover_plugins(root: Path = PLUGINS_DIR) -> list[Plugin]:
         return []
 
     plugins: list[Plugin] = []
+    seen_ids: set[str] = set()
     for child in children:
         try:
             if not child.is_dir() or child.name.startswith("."):
@@ -103,8 +106,13 @@ def discover_plugins(root: Path = PLUGINS_DIR) -> list[Plugin]:
             plugin = load_plugin(child)
         except Exception:
             plugin = None
-        if plugin:
-            plugins.append(plugin)
+        if not plugin:
+            continue
+        key = plugin.plugin_id.lower()
+        if key in seen_ids:
+            continue
+        seen_ids.add(key)
+        plugins.append(plugin)
 
     plugins.sort(key=lambda plugin: plugin.plugin_id.lower())
     return plugins

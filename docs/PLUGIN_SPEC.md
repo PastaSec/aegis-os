@@ -101,6 +101,9 @@ Discovery rules:
 - Dotfiles and non-directory entries are ignored.
 - Manifests missing a required field are skipped.
 - Unreadable or malformed manifests are skipped.
+- Plugin ids are unique (case-insensitive). When two directories declare the
+  same id, the first in directory order is registered and later duplicates
+  are skipped.
 - Discovery is deterministic, sorted by plugin id.
 
 Discovery must never raise. A broken or malformed plugin must never break
