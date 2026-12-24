@@ -1,9 +1,9 @@
 {
   "schema": "aegis.pack-index/1",
-  "generated": "2026-07-01T22:23:35+00:00",
+  "generated": "2026-12-24T16:56:10+00:00",
   "generator": "AEGIS Foundry",
   "pack_id": "medical",
-  "document_count": 1,
+  "document_count": 2,
   "documents": [
     {
       "title": "Bleeding",
@@ -13,7 +13,17 @@
       "tags": [],
       "author": "",
       "revision": "",
-      "size": 254
+      "size": 324
+    },
+    {
+      "title": "Read First",
+      "path": "docs/read-first.md",
+      "summary": "",
+      "category": "",
+      "tags": [],
+      "author": "",
+      "revision": "",
+      "size": 512
     }
   ]
 }
