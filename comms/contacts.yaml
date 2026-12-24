@@ -1,0 +1,10 @@
+# AEGIS emergency contacts. Plain YAML; edit here or from Communications.
+# Fields: name, role, phone, radio, notes
+# National US numbers below; add family, neighbors, CERT/ARES, and utilities.
+
+contacts:
+  - {name: Emergency, role: Police / Fire / EMS, phone: "911"}
+  - {name: Poison Control, role: Poisoning, phone: "1-800-222-1222"}
+  - {name: FEMA Disaster Assistance, role: Federal aid, phone: "1-800-621-3362"}
+  - {name: American Red Cross, role: Shelter / aid, phone: "1-800-733-2767"}
+  - {name: 988 Lifeline, role: Crisis support, phone: "988"}

@@ -1,0 +1,76 @@
+# AEGIS Communications — frequency reference (United States).
+# Verify against current FCC rules and local band plans before transmitting.
+# license: none | GMRS | amateur | receive-only
+# Operators can add local entries in comms/frequencies.yaml (same format).
+
+notice: >-
+  Transmit only on services you are licensed for. In an immediate threat to
+  life or property, US amateur rules allow any means of communication
+  (47 CFR 97.403). Listening is always allowed.
+
+groups:
+  - name: Weather (NOAA)
+    entries:
+      - {name: WX1, freq: "162.550", mode: FM, license: receive-only}
+      - {name: WX2, freq: "162.400", mode: FM, license: receive-only}
+      - {name: WX3, freq: "162.475", mode: FM, license: receive-only}
+      - {name: WX4, freq: "162.425", mode: FM, license: receive-only}
+      - {name: WX5, freq: "162.450", mode: FM, license: receive-only}
+      - {name: WX6, freq: "162.500", mode: FM, license: receive-only}
+      - {name: WX7, freq: "162.525", mode: FM, license: receive-only}
+
+  - name: FRS / GMRS
+    note: Channels 1-7 and 15-22 are shared with GMRS. 8-14 are FRS only (0.5 W).
+    entries:
+      - {name: Ch 1, freq: "462.5625", mode: FM, license: none}
+      - {name: Ch 2, freq: "462.5875", mode: FM, license: none}
+      - {name: Ch 3, freq: "462.6125", mode: FM, license: none}
+      - {name: Ch 4, freq: "462.6375", mode: FM, license: none}
+      - {name: Ch 5, freq: "462.6625", mode: FM, license: none}
+      - {name: Ch 6, freq: "462.6875", mode: FM, license: none}
+      - {name: Ch 7, freq: "462.7125", mode: FM, license: none}
+      - {name: Ch 8, freq: "467.5625", mode: FM, license: none}
+      - {name: Ch 9, freq: "467.5875", mode: FM, license: none}
+      - {name: Ch 10, freq: "467.6125", mode: FM, license: none}
+      - {name: Ch 11, freq: "467.6375", mode: FM, license: none}
+      - {name: Ch 12, freq: "467.6625", mode: FM, license: none}
+      - {name: Ch 13, freq: "467.6875", mode: FM, license: none}
+      - {name: Ch 14, freq: "467.7125", mode: FM, license: none}
+      - {name: Ch 15, freq: "462.5500", mode: FM, license: none}
+      - {name: Ch 16, freq: "462.5750", mode: FM, license: none}
+      - {name: Ch 17, freq: "462.6000", mode: FM, license: none}
+      - {name: Ch 18, freq: "462.6250", mode: FM, license: none}
+      - {name: Ch 19, freq: "462.6500", mode: FM, license: none}
+      - {name: Ch 20, freq: "462.6750", mode: FM, license: none}
+      - {name: Ch 21, freq: "462.7000", mode: FM, license: none}
+      - {name: Ch 22, freq: "462.7250", mode: FM, license: none}
+
+  - name: MURS
+    entries:
+      - {name: MURS 1, freq: "151.820", mode: FM, license: none}
+      - {name: MURS 2, freq: "151.880", mode: FM, license: none}
+      - {name: MURS 3, freq: "151.940", mode: FM, license: none}
+      - {name: MURS 4, freq: "154.570", mode: FM, license: none}
+      - {name: MURS 5, freq: "154.600", mode: FM, license: none}
+
+  - name: CB
+    entries:
+      - {name: Ch 9 Emergency, freq: "27.065", mode: AM, license: none}
+      - {name: Ch 19 Highway, freq: "27.185", mode: AM, license: none}
+
+  - name: Marine VHF
+    entries:
+      - {name: Ch 16 Distress, freq: "156.800", mode: FM, license: none, note: Distress and calling}
+      - {name: Ch 9 Calling, freq: "156.450", mode: FM, license: none}
+      - {name: Ch 22A USCG, freq: "157.100", mode: FM, license: none, note: Coast Guard liaison}
+
+  - name: Amateur
+    entries:
+      - {name: 2 m Calling, freq: "146.520", mode: FM, license: amateur, note: National simplex calling}
+      - {name: 1.25 m Calling, freq: "223.500", mode: FM, license: amateur}
+      - {name: 70 cm Calling, freq: "446.000", mode: FM, license: amateur}
+
+  - name: Mesh / Other
+    entries:
+      - {name: Meshtastic LongFast, freq: "906.875", mode: LoRa, license: none, note: US default primary channel}
+      - {name: Aviation Guard, freq: "121.500", mode: AM, license: receive-only, note: Aircraft emergency}

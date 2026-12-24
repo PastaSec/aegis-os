@@ -1,0 +1,9 @@
+id: communications
+name: Communications
+version: 0.1.0
+description: Emergency contacts, a radio frequency reference, and a local message board and outgoing queue.
+icon: COMM
+status: available
+category: Communications
+capability: communications
+entry: plugin.py:create_screen
