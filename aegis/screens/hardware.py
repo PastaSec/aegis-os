@@ -10,9 +10,10 @@ def render_hardware_screen(state: SystemState) -> str:
             ("IP", state.ip),
             ("CPU", state.cpu),
             ("RAM", state.memory),
-            ("Disk", state.disk),
+            ("Disk", f"{state.disk} used, {state.disk_free} free"),
             ("Temp", state.temp),
             ("Power", state.power),
+            ("Battery", state.battery),
             ("Uptime", state.uptime),
         ]
     )

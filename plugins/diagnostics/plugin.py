@@ -26,6 +26,8 @@ MEMORY_WARN_MB = 64
 TEMP_WARN_C = 70.0
 TEMP_FAIL_C = 80.0
 EARLIEST_PLAUSIBLE_YEAR = 2025
+BATTERY_WARN_PCT = 25
+BATTERY_FAIL_PCT = 10
 ROW_WIDTH = 44
 DETAIL_WIDTH = 46
 
@@ -162,6 +164,23 @@ def check_power(ctx: PluginContext) -> CheckResult:
     return CheckResult("Power", OK, "Stable", "No under-voltage or throttling since boot.")
 
 
+def check_battery(ctx: PluginContext) -> CheckResult:
+    from aegis.monitor import battery_status
+
+    status = battery_status()
+    if status == "n/a":
+        return CheckResult("Battery", SKIP, "No battery", "No battery or UPS HAT reported. Mains power assumed.")
+    try:
+        percent = int(status.split("%", 1)[0])
+    except ValueError:
+        return CheckResult("Battery", INFO, status, "Battery reported.")
+    if percent <= BATTERY_FAIL_PCT and "charging" not in status:
+        return CheckResult("Battery", FAIL, status, "Battery nearly empty. Connect power; save journal entries now.")
+    if percent <= BATTERY_WARN_PCT and "charging" not in status:
+        return CheckResult("Battery", WARN, status, "Battery low. Plan to recharge.")
+    return CheckResult("Battery", OK, status, "Battery level is fine.")
+
+
 def check_display(ctx: PluginContext) -> CheckResult:
     if not sys.platform.startswith("linux"):
         return CheckResult("Display", SKIP, "Not a Pi", "PiTFT checks run on Raspberry Pi only.")
@@ -213,7 +232,7 @@ def check_runtime(ctx: PluginContext) -> CheckResult:
 
 CHECKS: tuple[Callable[[PluginContext], CheckResult], ...] = (
     check_knowledge, check_indexes, check_journal, check_state, check_disk, check_memory,
-    check_temperature, check_power, check_display, check_clock, check_network, check_plugins, check_runtime,
+    check_temperature, check_power, check_battery, check_display, check_clock, check_network, check_plugins, check_runtime,
 )
 
 

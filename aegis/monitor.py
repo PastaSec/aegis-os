@@ -2,6 +2,7 @@ import shutil
 import socket
 import subprocess
 import time
+from pathlib import Path
 
 import psutil
 
@@ -42,6 +43,29 @@ def power_status() -> str:
     return "n/a"
 
 
+POWER_SUPPLY_DIR = Path("/sys/class/power_supply")
+
+
+def battery_status() -> str:
+    """Battery charge from psutil or a Linux power_supply device (UPS HATs)."""
+    try:
+        battery = psutil.sensors_battery()
+    except Exception:
+        battery = None
+    if battery is not None:
+        state = "charging" if battery.power_plugged else "on battery"
+        return f"{battery.percent:.0f}% {state}"
+    try:
+        for supply in sorted(POWER_SUPPLY_DIR.iterdir()):
+            capacity = supply / "capacity"
+            if capacity.exists():
+                status = (supply / "status").read_text().strip().lower() if (supply / "status").exists() else ""
+                return f"{capacity.read_text().strip()}% {status}".strip()
+    except Exception:
+        pass
+    return "n/a"
+
+
 def uptime() -> str:
     seconds = int(time.time() - psutil.boot_time())
     hours = seconds // 3600
@@ -78,6 +102,8 @@ def get_system_state() -> SystemState:
         temp=temperature(),
         power=power_status(),
         uptime=uptime(),
+        battery=battery_status(),
+        disk_free=f"{disk.free / 1024**3:.1f} GB",
     )
     state.readiness = readiness(state)
     return state

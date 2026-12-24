@@ -11,4 +11,6 @@ class SystemState:
     temp: str = "n/a"
     power: str = "n/a"
     uptime: str = "n/a"
+    battery: str = "n/a"
+    disk_free: str = "n/a"
     readiness: str = "UNKNOWN"
