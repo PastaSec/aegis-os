@@ -3,6 +3,12 @@
 All notable changes to AEGIS OS. Versions follow the `VERSION` file.
 Sprint documents in `docs/SPRINT_*.md` hold full detail.
 
+## v0.22.0-alpha — Navigation Capability (Sprint 022)
+
+### Added
+- Navigation Capability: convert coordinates between decimal, DMS, DDM, UTM, and MGRS; distance and bearing between coordinates, waypoints, or the GPS position; waypoints; GPX track summaries and waypoint import; live GPS via gpsd.
+- `aegis/geo.py` offline geodesy service.
+
 ## v0.21.0-alpha — Communications Capability (Sprint 021)
 
 ### Added

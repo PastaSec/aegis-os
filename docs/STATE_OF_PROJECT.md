@@ -1,7 +1,7 @@
 # AEGIS OS
 # State of the Project
 
-Version: v0.21.0-alpha
+Version: v0.22.0-alpha
 Status: Living Document
 
 ---
@@ -51,6 +51,8 @@ Bootable: yes. Offline-first: yes. Cloud dependencies: none.
 - Inventory field editing (Quantity, Location, Status, Expires), new items, expiry markers (Sprint 020).
 - Communications Capability (plugin): emergency contacts, US frequency reference with license notes, message board with outgoing queue (Sprint 021).
 - Plugin kit (`aegis/plugin_kit.py`), capability routing from Home, plugin key handling (Sprint 021).
+- Navigation Capability (plugin): coordinate conversion (decimal, DMS, DDM, UTM, MGRS), distance and bearing, waypoints, GPX files, live GPS via gpsd (Sprint 022).
+- `aegis/geo.py` offline WGS84 geodesy service, validated against pyproj (Sprint 022).
 
 ## Foundry
 
@@ -85,17 +87,19 @@ Bootable: yes. Offline-first: yes. Cloud dependencies: none.
 
 - Sprint 020: Field data entry (journal entries, inventory fields, expiry markers).
 
-- Sprint 021: Communications Capability plugin (contacts, frequency reference, message board and queue); plugin kit and capability routing. **Current.**
+- Sprint 021: Communications Capability plugin (contacts, frequency reference, message board and queue); plugin kit and capability routing.
+
+- Sprint 022: Navigation Capability plugin (coordinates, UTM/MGRS, distance/bearing, waypoints, GPX, gpsd GPS); `aegis/geo.py`. **Current.**
 
 ---
 
-# Current Sprint — Sprint 021
+# Current Sprint — Sprint 022
 
-Goal: replace the Communications placeholder with an offline Communications Capability built as a plugin.
+Goal: replace the Navigation placeholder with offline navigation.
 
-Outcome: Home > Communications opens the `communications` plugin: Emergency Contacts (`comms/contacts.yaml`), Frequencies (reference list plus local additions), Message Board (`comms/messages/`, outgoing messages queued for a future radio plugin). The plugin contract gained `capability`, `handle_key`, `selection`, `user_dir`, and the plugin kit, so later capabilities need no core changes.
+Outcome: Home > Navigation opens the `navigation` plugin: Position (gpsd, optional), Convert Coordinate, Distance & Bearing, Waypoints (`nav/waypoints.yaml`), GPX Files (`nav/gpx/`). Coordinates are handled by `aegis/geo.py` (pure Python, validated against pyproj: UTM within 1 mm, MGRS identical).
 
-Prior sprint (020): field data entry.
+Prior sprint (021): Communications Capability.
 
 ---
 

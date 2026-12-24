@@ -41,3 +41,9 @@
 - Build capabilities as plugins on a shared kit; the dashboard stays the same size.
 - Reference data people may act on in an emergency (frequencies, phone numbers) ships with license notes and is validated by tests.
 - Give plugins a redirectable data root so tests never touch operator files.
+
+## Sprint 022 — Navigation Capability
+
+- Validate safety-relevant math against an independent library, then freeze reference values in tests.
+- MGRS truncates; a parsed reference should be the centre of its square so it converts back to itself.
+- Keep hardware optional: a capability should be fully useful without its sensor.
