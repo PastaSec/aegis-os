@@ -1,7 +1,7 @@
 # AEGIS OS
 # State of the Project
 
-Version: v0.23.0-alpha
+Version: v0.24.0-alpha
 Status: Living Document
 
 ---
@@ -55,6 +55,8 @@ Bootable: yes. Offline-first: yes. Cloud dependencies: none.
 - `aegis/geo.py` offline WGS84 geodesy service, validated against pyproj (Sprint 022).
 - Universal Search includes plugin data (contacts, messages, waypoints) via the plugin search hook (Sprint 023).
 - Battery and free-storage readings on Hardware and in Diagnostics; `docs/HARDWARE_GUIDE.md` (Sprint 023).
+- Meshtastic plugin: sends the Communications queue over LoRa mesh and logs received texts; optional `.[radio]` install (Sprint 024).
+- `aegis/messages.py` shared message board and outgoing queue service (Sprint 024).
 
 ## Foundry
 
@@ -93,17 +95,19 @@ Bootable: yes. Offline-first: yes. Cloud dependencies: none.
 
 - Sprint 022: Navigation Capability plugin (coordinates, UTM/MGRS, distance/bearing, waypoints, GPX, gpsd GPS); `aegis/geo.py`.
 
-- Sprint 023: Search Everywhere (plugin search hook) and Hardware Platform (battery, storage, Hardware Guide). **Current.**
+- Sprint 023: Search Everywhere (plugin search hook) and Hardware Platform (battery, storage, Hardware Guide).
+
+- Sprint 024: Meshtastic plugin (LoRa mesh: send queue, log received) and shared `aegis/messages.py`. **Current.**
 
 ---
 
-# Current Sprint — Sprint 023
+# Current Sprint — Sprint 024
 
-Goal: make every capability searchable and add hardware awareness.
+Goal: connect the Communications outgoing queue to an off-grid LoRa mesh.
 
-Outcome: plugins declare `search: plugin.py:search`; Universal Search shows Communications and Navigation results for unfiltered queries. Hardware shows battery and free storage; Diagnostics checks battery. `docs/HARDWARE_GUIDE.md` documents PiTFT buttons as arrow keys, a DS3231 clock, GPS, Meshtastic, and power.
+Outcome: Plugins > Meshtastic connects to a USB radio, sends queued messages (oldest first, marked sent), broadcasts new messages (queued when offline), and logs received texts. Built against a simulated radio; the library API was verified against meshtastic 2.7.11. Message storage moved to `aegis/messages.py`.
 
-Prior sprint (022): Navigation Capability.
+Prior sprint (023): search everywhere and hardware.
 
 ---
 

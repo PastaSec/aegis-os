@@ -53,3 +53,9 @@
 - Prefer stock Linux overlays (gpio-key) to custom drivers; zero code is the most reliable code.
 - When hardware facts vary by board revision, document how to confirm rather than asserting one answer.
 - A hang that does not reproduce still deserves a tripwire: faulthandler_timeout.
+
+## Sprint 024 — Meshtastic Radio Plugin
+
+- Wrap third-party hardware libraries in one small adapter; test everything else with a fake.
+- Check library defaults that block (meshtastic waits 300 s); field equipment must stay responsive.
+- Verify an unfamiliar API against the installed package, not memory.

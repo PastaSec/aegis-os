@@ -3,6 +3,12 @@
 All notable changes to AEGIS OS. Versions follow the `VERSION` file.
 Sprint documents in `docs/SPRINT_*.md` hold full detail.
 
+## v0.24.0-alpha — Meshtastic Radio Plugin (Sprint 024)
+
+### Added
+- Meshtastic plugin: LoRa mesh messaging that sends the outgoing queue and logs received texts; `pip install -e ".[radio]"`.
+- Shared message service `aegis/messages.py`.
+
 ## v0.23.0-alpha — Search Everywhere and Hardware (Sprint 023)
 
 ### Added
