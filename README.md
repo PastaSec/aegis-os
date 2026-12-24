@@ -2,227 +2,108 @@
 
 **Autonomous Emergency & General Information System**
 
-AEGIS OS is an offline-first community resilience platform built around a portable Raspberry Pi operator console. The first reference build uses a Raspberry Pi 3 Model B and an Adafruit 2.8 inch PiTFT, but the project is intended to become larger than a single cyberdeck.
+An offline-first field terminal for knowledge, communications, and community
+resilience. It runs on a Raspberry Pi with a small 320x240 screen and a
+keyboard. It needs no Internet, no cloud services, and no accounts.
 
-The goal is simple:
+> Knowledge. Communication. Resilience.
 
-> If normal infrastructure becomes unreliable, Ian and his neighbors should still have a place to connect, communicate, learn, coordinate, and share resources.
+When normal infrastructure becomes unreliable, AEGIS keeps the references,
+contacts, plans, supplies list, and radio tools a household or response team
+needs in one pocket-sized, keyboard-driven console.
 
-AEGIS OS is not a novelty cyberdeck, not a prepper toy, and not a laptop replacement. It is a small, practical operations platform for local knowledge, local communications, and local coordination.
+**Status:** alpha (`VERSION`). Used on the reference build every day; expect
+rough edges. Field reports are welcome.
 
-## Repository
+## What it does today
+
+| Capability | What you get |
+|---|---|
+| **Knowledge** | Offline Knowledge Packs (Medical, FEMA, Florida hurricane, Linux) with a scrollable reader, favorites, and recents. Install more from a USB drive. |
+| **Search** | One search across documents, journal, inventory, contacts, frequencies, and waypoints. Filters such as `journal:` and `inventory:`. |
+| **Field Journal** | Write timestamped Markdown entries on the device, by category. |
+| **Inventory** | Supplies with quantity, location, and expiry dates. Expired and soon-to-expire items are flagged. |
+| **Communications** | Emergency contacts, a frequency reference (NOAA weather, FRS/GMRS, MURS, CB, marine, amateur, aviation) with license notes, and message drafts. |
+| **Mesh radio** | Send and receive text over a Meshtastic LoRa radio on USB (optional). |
+| **Navigation** | Convert coordinates between decimal, DMS, UTM, and MGRS. Distance and bearing to saved waypoints, GPX import, and live GPS through gpsd. |
+| **Diagnostics** | Self-test of storage, temperature, power and undervoltage, battery, display, clock, network, and plugins. |
+| **Community setup** | Unit name and profiles (Family, CERT, ARES / Ham, SAR, Vehicle) that reorder Home and create starter categories. |
+| **Backup** | Back up and restore all operator data to a USB drive. Restore is validated and never deletes files. |
+| **Plugins** | New capabilities ship as plugins. A plugin that crashes shows a friendly message and AEGIS keeps running. |
+
+Everything an operator writes is plain Markdown or YAML in ordinary folders
+(`journal/`, `inventory/`, `comms/`, `nav/`), readable without AEGIS.
+
+## Hardware
+
+Reference build: Raspberry Pi 3 Model B, Adafruit 2.8" PiTFT (resistive), and
+a USB keyboard. It also runs over HDMI, over SSH, or on a desktop for
+development. Optional extras are a GPS receiver (gpsd), a Meshtastic LoRa
+radio, an RTC module, and a UPS or battery HAT. See
+[docs/HARDWARE_GUIDE.md](docs/HARDWARE_GUIDE.md).
+
+## Install on a Raspberry Pi
 
 ```text
-PastaSec/aegis-os
+sudo apt install -y git
+git clone https://github.com/PastaSec/aegis-os.git ~/aegis-os
+cd ~/aegis-os
+./scripts/install.sh              # install and run with: .venv/bin/aegis
+./scripts/install.sh --appliance  # also start AEGIS on the screen at boot
 ```
 
-## Project pillars
+Update later with `./scripts/update.sh`. Operator data is kept.
 
-AEGIS OS is built around three operating principles:
+## Keys
+
+| Key | Action |
+|---|---|
+| Up / Down | Move |
+| Enter | Open / select |
+| Esc | Back |
+| `/` | Search everywhere |
+| R | Refresh |
+| Q | Quit |
+
+## Develop
 
 ```text
-Knowledge. Communication. Resilience.
+python -m venv .venv
+.venv/bin/pip install -e ".[dev,foundry-pdf]"
+.venv/bin/aegis
+python -m pytest
 ```
 
-### Knowledge
+Start with [CONTRIBUTING.md](CONTRIBUTING.md). Specifications:
+[Plugins](docs/PLUGIN_SPEC.md), [Knowledge Packs](docs/PACK_SPEC.md),
+[Foundry](docs/FOUNDRY_SPEC.md), [Runtime](docs/RUNTIME_SPEC.md),
+[Architecture](docs/ARCHITECTURE.md). Project state and history:
+[docs/STATE_OF_PROJECT.md](docs/STATE_OF_PROJECT.md),
+[CHANGELOG.md](CHANGELOG.md), [ROADMAP.md](ROADMAP.md).
 
-AEGIS should preserve useful information locally:
+The repository has two systems:
 
-- offline Wikipedia / ZIM libraries
-- first aid and medical references
-- preparedness and safety documents
-- networking and Linux documentation
-- local maps and procedures
-- personal SOPs and project notes
-- community guides and resource lists
+- **Runtime** (`aegis/`, `plugins/`): the lightweight field terminal on the Pi.
+- **Foundry** (`tools/aegis_foundry/`): desktop tooling that turns source
+  documents into validated Knowledge Packs. Heavy processing stays here.
 
-### Communication
+## Safety and responsibility
 
-AEGIS should help people coordinate locally even when the Internet is unavailable:
+- Medical content is a memory aid for trained people, **not medical advice**.
+  Call emergency services when you can.
+- Radio transmission rules depend on your license and country. The frequency
+  reference notes license requirements; follow them.
+- Plugins are code. Install only plugins you trust. See [SECURITY.md](SECURITY.md).
 
-- local Wi-Fi access point
-- community portal
-- announcements
-- message board
-- resource requests
-- file sharing
-- future mesh support
-- future LoRa / radio integration where legal and appropriate
+## Not goals
 
-### Resilience
-
-AEGIS should continue to work when normal services fail:
-
-- offline-first design
-- local authentication
-- local storage
-- local logs
-- modular hardware support
-- graceful degradation
-- no hard dependency on cloud APIs
-
-## Current reference hardware
-
-The first AEGIS Console currently consists of:
-
-- Raspberry Pi 3 Model B Rev 1.2
-- Debian GNU/Linux 13 Trixie, 64-bit aarch64
-- Adafruit 2.8 inch PiTFT resistive touchscreen
-- ILI9341 / fb_ili9340 display framebuffer on `/dev/fb1`
-- STMPE610 touch controller detected over SPI
-- Wi-Fi and Bluetooth onboard
-- SSH enabled
-- terminal console mapped to the PiTFT using systemd
-
-## Development architecture
-
-Sprint 001 organizes the terminal application into:
-
-- `aegis/core/` for routing, events, screen contracts, and shared application state
-- `aegis/screens/` for Capability screen rendering
-- `aegis/widgets/` for reusable terminal UI helpers
-- `aegis/themes/` for visual constants
-- `aegis/models/` for shared data shapes
-
-`aegis/dashboard.py` remains a compatibility shell exposing `run_dashboard()`.
-The `aegis` console command and appliance startup continue to enter through that stable surface.
-
-On Windows development systems, Raspberry Pi-specific Hardware fields may show `n/a`.
-Those fields depend on Pi tools and devices that are present on the appliance, not on a Windows workstation.
-
-## Product model
-
-AEGIS is organized as three related systems.
-
-### AEGIS Console
-
-The handheld operator interface. This is the cyberdeck itself.
-
-Primary functions:
-
-- boot to readable terminal dashboard
-- monitor local system health
-- launch network tools
-- access offline docs
-- manage the community portal
-- connect to expansion modules
-- SSH into trusted systems
-
-### AEGIS Hub
-
-The local infrastructure node. This may run on the same Raspberry Pi, a larger home server, or another dedicated device.
-
-Primary functions:
-
-- local community web portal
-- document server
-- search service
-- bulletin board
-- resource inventory
-- local chat or message exchange
-- node monitoring
-
-### AEGIS Nodes
-
-Small deployable devices that extend reach or gather data.
-
-Possible node types:
-
-- Raspberry Pi Zero W / Zero 2 W receivers
-- ESP32 sensor/status nodes
-- OpenWrt routers
-- future LoRa nodes
-- USB serial devices
-- Flipper Zero as a dockable instrument
-
-## Flipper Zero role
-
-The Flipper Zero is treated as a dockable expansion instrument, not as the main computer.
-
-When plugged in over USB, the AEGIS Console should eventually detect it as a peripheral and expose supported workflows such as serial access, file transfer, logging, and lawful radio/RFID/IR-related utility functions.
-
-## Roadmap
-
-### Phase 0: Hardware foundation
-
-- [x] Boot Raspberry Pi OS / Debian Trixie
-- [x] Enable SSH
-- [x] Enable Wi-Fi
-- [x] Enable SPI
-- [x] Configure PiTFT overlay
-- [x] Confirm `/dev/fb1`
-- [x] Map console to PiTFT on boot
-
-### Phase 1: Core console
-
-- [ ] Create terminal dashboard
-- [ ] Add system health monitor
-- [ ] Add power/throttling monitor
-- [ ] Add keyboard-first menu
-- [ ] Add safe shutdown workflow
-- [ ] Keep SSH and HDMI fallback intact
-
-### Phase 2: Offline knowledge
-
-- [ ] Define document library layout
-- [ ] Add PDF/text/Markdown viewer
-- [ ] Add Kiwix/ZIM support
-- [ ] Add unified search
-- [ ] Add curated survival, medical, and technical docs
-
-### Phase 3: Community portal
-
-- [ ] Local web server
-- [ ] Captive-style landing page
-- [ ] Announcements
-- [ ] Message board
-- [ ] Resource requests
-- [ ] Shared files
-- [ ] Local authentication
-
-### Phase 4: Monitoring
-
-- [ ] Pi system monitor
-- [ ] Services monitor
-- [ ] Network monitor
-- [ ] AEGIS node monitor
-- [ ] Optional home lab monitor
-- [ ] Optional sensor monitor
-
-### Phase 5: Expansion
-
-- [ ] Flipper Zero detection
-- [ ] ESP32 sensor node support
-- [ ] USB serial tools
-- [ ] GPS support
-- [ ] OpenWrt / mesh experiments
-- [ ] LoRa experiments where legal
-
-## Non-goals
-
-AEGIS OS should not become:
-
-- a desktop replacement
-- a general media center
-- a cloud-first application
-- a hacking toolkit for unauthorized activity
-- a fragile pile of unrelated scripts
+AEGIS is not a desktop replacement, a media center, a cloud application, or
+a toolkit for unauthorized activity.
 
 ## Guiding question
 
-Before adding a feature, ask:
+> Does this improve knowledge, communication, coordination, or operational
+> awareness for the people relying on it?
 
-> Does this improve knowledge, communication, coordination, or operational awareness for Ian and his community?
-
-If yes, it belongs in AEGIS. If not, it can wait.
-
-## Current status
-
-AEGIS OS is in early foundation stage. The hardware display path is working, and the project is ready for software scaffolding.
-
-The deck is the interface.  
-The hub is the infrastructure.  
-The nodes are the reach.  
-The library is the memory.  
-The portal is the meeting place.  
-The community is the mission.
+The deck is the interface. The library is the memory. The community is the
+mission.

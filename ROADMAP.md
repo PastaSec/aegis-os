@@ -34,21 +34,21 @@
 
 ## v0.3.0 — Knowledge Expansion
 
-- [ ] AEGIS Knowledge Pack installer
+- [x] AEGIS Knowledge Pack installer (USB, Sprint 025)
 - [ ] Larger curated document packs
 - [x] First aid pack
 - [x] Florida hurricane pack
 - [x] Linux/Raspberry Pi pack
-- [ ] Radio communications pack
+- [x] Radio frequency reference (Communications plugin)
 - [ ] Kiwix/ZIM integration hooks
 
 ## v1.0 — Community Edition
 
 - [ ] Local web portal
 - [ ] Community bulletin board
-- [ ] Emergency contacts
-- [ ] Offline maps
-- [ ] Mesh/LoRa integration
-- [ ] Backup and restore
-- [ ] Install script
+- [x] Emergency contacts
+- [ ] Offline maps (coordinates, waypoints and GPX tracks done; map tiles not yet)
+- [x] Mesh/LoRa integration (Meshtastic plugin)
+- [x] Backup and restore (USB)
+- [x] Install script
 - [ ] Release image
