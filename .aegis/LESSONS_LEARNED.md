@@ -29,3 +29,9 @@
 - Tests must never write operator data; redirect state paths in `conftest.py`.
 - Guard plugin calls against `SystemExit`, not just `Exception`.
 - YAML turns unquoted `off`, `on`, `yes`, `no` into booleans; quote such ids.
+
+## Sprint 020 — Field Data Entry
+
+- Prefer list rows (`+ New Entry`) over new hotkeys; it keeps the Navigation Standard intact.
+- Every screen that shows operator-typed text must escape Rich markup.
+- Edit plain files in place and keep everything you do not understand (notes, extra fields).

@@ -19,26 +19,26 @@
 
 ## v0.2.0-alpha — Field Terminal
 
-- [ ] Mission-focused home screen
-- [ ] Dedicated Hardware screen
-- [ ] Dedicated System screen
-- [ ] Screen manager
-- [ ] Consistent navigation model
-- [ ] Scrollable document viewer
-- [ ] Improved universal search
-- [ ] Favorites and recent documents
-- [ ] Journal entry creation
-- [ ] Inventory quantities and locations
-- [ ] Communications placeholder
-- [ ] Navigation placeholder
+- [x] Mission-focused home screen
+- [x] Dedicated Hardware screen
+- [x] Dedicated System screen
+- [x] Screen manager
+- [x] Consistent navigation model
+- [x] Scrollable document viewer
+- [x] Improved universal search
+- [x] Favorites and recent documents
+- [x] Journal entry creation
+- [x] Inventory quantities and locations
+- [x] Communications placeholder
+- [x] Navigation placeholder
 
 ## v0.3.0 — Knowledge Expansion
 
 - [ ] AEGIS Knowledge Pack installer
 - [ ] Larger curated document packs
-- [ ] First aid pack
-- [ ] Florida hurricane pack
-- [ ] Linux/Raspberry Pi pack
+- [x] First aid pack
+- [x] Florida hurricane pack
+- [x] Linux/Raspberry Pi pack
 - [ ] Radio communications pack
 - [ ] Kiwix/ZIM integration hooks
 

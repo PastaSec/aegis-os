@@ -3,6 +3,16 @@
 All notable changes to AEGIS OS. Versions follow the `VERSION` file.
 Sprint documents in `docs/SPRINT_*.md` hold full detail.
 
+## v0.20.0-alpha — Field Data Entry (Sprint 020)
+
+### Added
+- Write Field Journal entries from the keyboard (`+ New Entry`); timestamped Markdown files.
+- Edit Inventory Quantity, Location, Status, and Expires in place; `+ New Item`.
+- Expired / expiring-soon markers in Inventory lists.
+
+### Fixed
+- Typing `[` in Search could crash the screen with a markup error.
+
 ## v0.19.0-alpha — Plugin Screens and Diagnostics (Sprint 019)
 
 ### Added

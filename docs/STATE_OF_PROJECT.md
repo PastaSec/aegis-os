@@ -1,7 +1,7 @@
 # AEGIS OS
 # State of the Project
 
-Version: v0.19.0-alpha
+Version: v0.20.0-alpha
 Status: Living Document
 
 ---
@@ -47,6 +47,8 @@ Bootable: yes. Offline-first: yes. Cloud dependencies: none.
 - Diagnostics plugin: plain-language checks for packs, indexes, storage, memory, temperature, power, PiTFT, clock, and network (Sprint 019).
 - Scrolling lists: menus longer than 8 rows scroll with a position line (Sprint 019).
 - Automated test suite in `tests/` (pytest, includes a headless Runtime walk) (Sprint 019).
+- Field Journal entry creation from the keyboard; titles from first heading (Sprint 020).
+- Inventory field editing (Quantity, Location, Status, Expires), new items, expiry markers (Sprint 020).
 
 ## Foundry
 
@@ -77,24 +79,19 @@ Bootable: yes. Offline-first: yes. Cloud dependencies: none.
 - Sprint 017: Knowledge Search Filters (`pack:`/`tag:`/`title:`/`body:`/`meta:` prefixes; unfiltered search unchanged).
 - Sprint 018: Plugin Framework (metadata/discovery only; read-only System registry; no operational plugins).
 - Sprint 018.1: Stabilization (unique plugin ids, `VERSION` as single version source, stale-index guard, doc status cleanup).
-- Sprint 019: Plugin screens and Diagnostics; list scrolling and search key fixes; in-repo test suite. **Current.**
+- Sprint 019: Plugin screens and Diagnostics; list scrolling and search key fixes; in-repo test suite.
+
+- Sprint 020: Field data entry (journal entries, inventory fields, expiry markers). **Current.**
 
 ---
 
-# Current Sprint — Sprint 019
+# Current Sprint — Sprint 020
 
-Goal: Let plugins provide interactive screens without modifying the Runtime
-core, and ship the first operational plugin, Diagnostics.
+Goal: let the operator write Field Journal entries and maintain Inventory from the keyboard.
 
-Outcome: plugins declare `entry: plugin.py:create_screen`; Runtime imports it
-only when the operator opens the plugin and guards every call, so a broken
-plugin shows `Plugin Unavailable` and AEGIS keeps running. Home gains a Plugins
-capability. Diagnostics reports plain-language checks. Defects fixed along the
-way: lists longer than 8 rows hid items (System was invisible on Home); typing
-`q` in Search quit AEGIS; Enter in Search skipped the results list.
+Outcome: `+ New Entry` and `+ New Item` rows; inventory fields edit in place; expired and expiring items are marked; all text screens own the keyboard so shortcuts never fire while typing. Files remain plain Markdown and are searchable immediately.
 
-Prior sprint (018.1): stabilization of plugin ids, versioning, and stale
-indexes.
+Prior sprint (019): plugin screens and Diagnostics.
 
 ---
 
