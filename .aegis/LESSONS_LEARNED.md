@@ -35,3 +35,9 @@
 - Prefer list rows (`+ New Entry`) over new hotkeys; it keeps the Navigation Standard intact.
 - Every screen that shows operator-typed text must escape Rich markup.
 - Edit plain files in place and keep everything you do not understand (notes, extra fields).
+
+## Sprint 021 — Communications Capability
+
+- Build capabilities as plugins on a shared kit; the dashboard stays the same size.
+- Reference data people may act on in an emergency (frequencies, phone numbers) ships with license notes and is validated by tests.
+- Give plugins a redirectable data root so tests never touch operator files.

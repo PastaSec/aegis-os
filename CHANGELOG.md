@@ -3,6 +3,13 @@
 All notable changes to AEGIS OS. Versions follow the `VERSION` file.
 Sprint documents in `docs/SPRINT_*.md` hold full detail.
 
+## v0.21.0-alpha — Communications Capability (Sprint 021)
+
+### Added
+- Communications Capability: emergency contacts, frequency reference (NOAA, FRS/GMRS, MURS, CB, Marine, amateur, Meshtastic, aviation guard) with license notes, message board with outgoing queue.
+- Plugin contract: `capability` routing from Home, `handle_key`, `selection`, `PluginContext.user_dir`.
+- `aegis/plugin_kit.py`: page stack, menus, lists, text pages, forms for plugin authors.
+
 ## v0.20.0-alpha — Field Data Entry (Sprint 020)
 
 ### Added

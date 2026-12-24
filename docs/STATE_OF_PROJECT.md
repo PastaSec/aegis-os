@@ -1,7 +1,7 @@
 # AEGIS OS
 # State of the Project
 
-Version: v0.20.0-alpha
+Version: v0.21.0-alpha
 Status: Living Document
 
 ---
@@ -49,6 +49,8 @@ Bootable: yes. Offline-first: yes. Cloud dependencies: none.
 - Automated test suite in `tests/` (pytest, includes a headless Runtime walk) (Sprint 019).
 - Field Journal entry creation from the keyboard; titles from first heading (Sprint 020).
 - Inventory field editing (Quantity, Location, Status, Expires), new items, expiry markers (Sprint 020).
+- Communications Capability (plugin): emergency contacts, US frequency reference with license notes, message board with outgoing queue (Sprint 021).
+- Plugin kit (`aegis/plugin_kit.py`), capability routing from Home, plugin key handling (Sprint 021).
 
 ## Foundry
 
@@ -81,17 +83,19 @@ Bootable: yes. Offline-first: yes. Cloud dependencies: none.
 - Sprint 018.1: Stabilization (unique plugin ids, `VERSION` as single version source, stale-index guard, doc status cleanup).
 - Sprint 019: Plugin screens and Diagnostics; list scrolling and search key fixes; in-repo test suite.
 
-- Sprint 020: Field data entry (journal entries, inventory fields, expiry markers). **Current.**
+- Sprint 020: Field data entry (journal entries, inventory fields, expiry markers).
+
+- Sprint 021: Communications Capability plugin (contacts, frequency reference, message board and queue); plugin kit and capability routing. **Current.**
 
 ---
 
-# Current Sprint — Sprint 020
+# Current Sprint — Sprint 021
 
-Goal: let the operator write Field Journal entries and maintain Inventory from the keyboard.
+Goal: replace the Communications placeholder with an offline Communications Capability built as a plugin.
 
-Outcome: `+ New Entry` and `+ New Item` rows; inventory fields edit in place; expired and expiring items are marked; all text screens own the keyboard so shortcuts never fire while typing. Files remain plain Markdown and are searchable immediately.
+Outcome: Home > Communications opens the `communications` plugin: Emergency Contacts (`comms/contacts.yaml`), Frequencies (reference list plus local additions), Message Board (`comms/messages/`, outgoing messages queued for a future radio plugin). The plugin contract gained `capability`, `handle_key`, `selection`, `user_dir`, and the plugin kit, so later capabilities need no core changes.
 
-Prior sprint (019): plugin screens and Diagnostics.
+Prior sprint (020): field data entry.
 
 ---
 
