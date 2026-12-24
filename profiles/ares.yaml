@@ -1,0 +1,6 @@
+name: ARES / Ham Radio
+description: Amateur Radio Emergency Service. Communications first, with net and traffic logs.
+home_order: [Communications, Field Journal, Knowledge, Navigation, Inventory]
+journal_categories: [net-log, traffic, daily]
+inventory_categories: [radios, power, antennas, cables]
+featured_packs: [fema, linux]

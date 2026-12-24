@@ -52,3 +52,13 @@ def isolated_user_root(tmp_path, monkeypatch):
         shutil.copytree(comms, user_root / "comms")
     monkeypatch.setattr(plugin_host, "USER_ROOT", user_root)
     return user_root
+
+
+@pytest.fixture(autouse=True)
+def isolated_settings(tmp_path, monkeypatch):
+    """Profiles and unit name are saved to a temporary settings file."""
+    import aegis.settings as settings
+
+    path = tmp_path / "settings.yaml"
+    monkeypatch.setattr(settings, "SETTINGS_PATH", path)
+    return path

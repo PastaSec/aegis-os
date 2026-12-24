@@ -1,0 +1,6 @@
+name: Family / Household
+description: Home preparedness. Supplies, a household journal, and the essentials first.
+home_order: [Knowledge, Inventory, Field Journal, Communications, Favorites, Navigation]
+journal_categories: [daily, household]
+inventory_categories: [water, food, medical, batteries, fuel, documents, pets]
+featured_packs: [fema, medical, florida]

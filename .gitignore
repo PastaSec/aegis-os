@@ -45,3 +45,7 @@ __pycache__/
 state/operator.json
 
 state/operator.json
+
+# Operator settings
+state/settings.yaml
+state/pack-backups/

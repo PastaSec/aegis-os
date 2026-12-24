@@ -51,6 +51,7 @@ from aegis.screens.plugins import render_plugin_list_screen, render_plugin_scree
 from aegis.screens.search import render_search_input_screen, render_search_results_screen
 from aegis.screens.system import render_system_screen
 from aegis.search import parse_filter, search_all
+from aegis.settings import find_profile, load_settings, ordered_home_items
 
 
 HOME_ITEMS = [
@@ -109,6 +110,7 @@ class AegisDashboard(App):
 
         self.packs = []
         self.plugins = []
+        self.home_items = list(HOME_ITEMS)
         self.plugin_host = PluginHost()
         self.current_plugin_session = None
         self.journal_categories = []
@@ -158,7 +160,13 @@ class AegisDashboard(App):
         if self.view == "home":
             self.draw()
 
+    def reload_home_items(self) -> None:
+        """Home order follows the active community profile (never drops items)."""
+        settings = load_settings()
+        self.home_items = ordered_home_items(HOME_ITEMS, find_profile(settings.profile) if settings.profile else None)
+
     def refresh_data(self) -> None:
+        self.reload_home_items()
         self.packs = load_packs()
         self.plugins = discover_plugins()
         self.journal_categories = journal_categories()
@@ -318,7 +326,7 @@ class AegisDashboard(App):
 
     def item_count(self) -> int:
         if self.view == "home":
-            return len(HOME_ITEMS)
+            return len(self.home_items)
         if self.view == "knowledge":
             return len(self.packs)
         if self.view == "pack_details":
@@ -403,7 +411,7 @@ class AegisDashboard(App):
 
     def action_select(self) -> None:
         if self.view == "home":
-            item = HOME_ITEMS[self.selected]
+            item = self.home_items[self.selected]
             if item == "Knowledge":
                 self.navigate("knowledge")
             elif item == "Recent Documents":
@@ -504,8 +512,9 @@ class AegisDashboard(App):
 
     def draw(self) -> None:
         if self.view == "home":
+            self.reload_home_items()
             state = get_system_state()
-            self.write(render_home_screen(state, HOME_ITEMS, self.selected))
+            self.write(render_home_screen(state, self.home_items, self.selected))
 
         elif self.view == "knowledge":
             self.write(render_knowledge_screen(self.packs, self.selected))
@@ -564,7 +573,9 @@ class AegisDashboard(App):
             self.write(render_hardware_screen(state))
 
         elif self.view == "system":
-            self.write(render_system_screen(self.plugins))
+            settings = load_settings()
+            profile = find_profile(settings.profile) if settings.profile else None
+            self.write(render_system_screen(self.plugins, settings.unit_name, profile.name if profile else "Default"))
 
         elif self.view == "plugin_list":
             self.write(render_plugin_list_screen(self.plugins, self.selected))

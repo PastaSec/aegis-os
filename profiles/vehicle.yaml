@@ -1,0 +1,6 @@
+name: Vehicle Kit
+description: A unit that lives in a car or truck. Navigation, vehicle kit, and recovery gear.
+home_order: [Navigation, Knowledge, Inventory, Communications, Field Journal]
+journal_categories: [trips, maintenance]
+inventory_categories: [vehicle-kit, recovery, fuel, water, medical]
+featured_packs: [fema, medical]

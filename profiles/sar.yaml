@@ -1,0 +1,6 @@
+name: Search and Rescue
+description: Navigation first. Search logs, subject notes, and team gear.
+home_order: [Navigation, Field Journal, Communications, Knowledge, Inventory]
+journal_categories: [search-log, subjects, daily]
+inventory_categories: [medical, rope, navigation, radios, shelter]
+featured_packs: [medical, fema]

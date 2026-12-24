@@ -1,0 +1,6 @@
+name: CERT Team
+description: Community Emergency Response Team. Incident logging, damage assessment, and team communications.
+home_order: [Knowledge, Field Journal, Communications, Navigation, Inventory]
+journal_categories: [incidents, damage-assessment, triage, daily]
+inventory_categories: [medical, tools, radios, ppe, water]
+featured_packs: [fema, medical]

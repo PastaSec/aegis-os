@@ -1,6 +1,7 @@
 from aegis.plugins import Plugin
 from aegis.version import runtime_version
 from aegis.widgets.frame import render_frame
+from aegis.widgets.markdown import escape_markup
 
 
 def _plugin_lines(plugins: list[Plugin] | None) -> str:
@@ -13,13 +14,15 @@ def _plugin_lines(plugins: list[Plugin] | None) -> str:
     return "\n".join(lines)
 
 
-def render_system_screen(plugins: list[Plugin] | None = None) -> str:
+def render_system_screen(plugins: list[Plugin] | None = None, unit_name: str = "AEGIS",
+                         profile_name: str = "Default") -> str:
     body = (
         f"AEGIS OS {runtime_version()}\n"
+        f"Unit: {escape_markup(unit_name)}\n"
+        f"Profile: {escape_markup(profile_name)}\n"
         "Mode: Field Terminal\n\n"
-        "Update, backup, restore,\n"
-        "logs, and configuration\n"
-        "will live here.\n\n"
+        "Setup, profiles, and USB packs:\n"
+        "Plugins > Setup\n\n"
         f"{_plugin_lines(plugins)}"
     )
     return render_frame("System", "Maintenance", body)
