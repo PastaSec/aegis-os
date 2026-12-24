@@ -127,3 +127,7 @@ def test_duplicate_ids_register_once(tmp_path):
     plugins = discover_plugins(tmp_path)
     assert [p.path.name for p in plugins] == ["a-first"]
 
+
+def test_bundled_diagnostics_plugin_is_discovered():
+    ids = [plugin.plugin_id for plugin in discover_plugins()]
+    assert "diagnostics" in ids

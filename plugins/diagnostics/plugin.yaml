@@ -1,0 +1,8 @@
+id: diagnostics
+name: Diagnostics
+version: 0.1.0
+description: Plain-language self checks for storage, power, display, clock, and content.
+icon: DIAG
+status: available
+category: Operations
+entry: plugin.py:create_screen
