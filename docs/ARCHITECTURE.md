@@ -446,6 +446,12 @@ configuration
 
 The Core should not require modification when adding a plugin.
 
+Current implementation (v0.19): `aegis/plugins.py` discovers manifests,
+`aegis/plugin_host.py` loads a plugin's `entry` lazily and guards every call,
+`aegis/plugin_api.py` is the contract plugins import, and
+`aegis/screens/plugins.py` renders the Plugins capability. See
+`docs/PLUGIN_SPEC.md`.
+
 ---
 
 # Search Engine
@@ -581,6 +587,10 @@ Pi hardware verification
 PiTFT verification
 
 SSH verification
+
+Automated tests live in `tests/` and run with `python -m pytest` (install with
+`pip install -e ".[dev]"`). They include a headless Textual walk of every Home
+item. Tests must not modify operator data (`tests/conftest.py` redirects state).
 
 When developing on Windows, Pi-specific hardware checks may display `n/a`.
 This is expected for fields that depend on Raspberry Pi tools or devices, such as `vcgencmd` or `/dev/fb1`.

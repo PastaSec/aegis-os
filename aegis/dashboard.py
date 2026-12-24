@@ -8,6 +8,7 @@ from aegis.journal import categories as journal_categories, entries as journal_e
 from aegis.knowledge import load_document, load_packs
 from aegis.models.document_viewer import DocumentViewState
 from aegis.models.knowledge_navigator import navigator_entries, parent_path, root_path
+from aegis.plugin_host import PluginHost
 from aegis.plugins import discover_plugins
 from aegis.operator import (
     get_position,
@@ -32,6 +33,7 @@ from aegis.monitor import get_system_state
 from aegis.screens.home import render_home_screen
 from aegis.screens.operator import render_operator_documents_screen
 from aegis.screens.placeholder import render_placeholder_screen
+from aegis.screens.plugins import render_plugin_list_screen, render_plugin_screen
 from aegis.screens.search import render_search_input_screen, render_search_results_screen
 from aegis.screens.system import render_system_screen
 from aegis.search import search_all
@@ -46,6 +48,7 @@ HOME_ITEMS = [
     "Communications",
     "Navigation",
     "Hardware",
+    "Plugins",
     "System",
 ]
 
@@ -86,6 +89,8 @@ class AegisDashboard(App):
 
         self.packs = []
         self.plugins = []
+        self.plugin_host = PluginHost()
+        self.current_plugin_session = None
         self.journal_categories = []
         self.inventory_categories = []
         self.operator_state = load_operator_state()
@@ -150,6 +155,10 @@ class AegisDashboard(App):
         self.query_one("#screen", Static).update(text)
 
     def action_refresh(self) -> None:
+        if self.view == "plugin" and self.current_plugin_session:
+            self.plugin_host.call(self.current_plugin_session, "refresh")
+            self.draw()
+            return
         self.refresh_data()
         self.draw()
 
@@ -249,6 +258,10 @@ class AegisDashboard(App):
             return len(inventory_items(self.current_inventory_category))
         if self.view == "search_results":
             return len(self.search_results)
+        if self.view == "plugin_list":
+            return len(self.plugins)
+        if self.view == "plugin" and self.current_plugin_session:
+            return self.plugin_host.item_count(self.current_plugin_session)
         if self.view in ["hardware", "system", "placeholder"]:
             return 0
         return 0
@@ -320,6 +333,8 @@ class AegisDashboard(App):
                 self.navigate("inventory")
             elif item == "Hardware":
                 self.navigate("hardware")
+            elif item == "Plugins":
+                self.navigate("plugin_list")
             elif item == "System":
                 self.navigate("system")
             else:
@@ -368,6 +383,13 @@ class AegisDashboard(App):
             if items:
                 self.current_inventory_item = items[self.selected]
                 self.navigate("inventory_item")
+
+        elif self.view == "plugin_list" and self.plugins:
+            self.current_plugin_session = self.plugin_host.open(self.plugins[self.selected])
+            self.navigate("plugin")
+
+        elif self.view == "plugin" and self.current_plugin_session:
+            self.plugin_host.call(self.current_plugin_session, "select", self.selected)
 
         elif self.view == "search_results" and self.search_results:
             result = self.search_results[self.selected]
@@ -433,6 +455,12 @@ class AegisDashboard(App):
 
         elif self.view == "system":
             self.write(render_system_screen(self.plugins))
+
+        elif self.view == "plugin_list":
+            self.write(render_plugin_list_screen(self.plugins, self.selected))
+
+        elif self.view == "plugin" and self.current_plugin_session:
+            self.write(render_plugin_screen(self.plugin_host, self.current_plugin_session, self.selected))
 
         elif self.view == "placeholder":
             self.write(render_placeholder_screen())

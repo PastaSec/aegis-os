@@ -25,7 +25,16 @@ class Plugin:
     icon: str = ""
     status: str = DEFAULT_STATUS
     category: str = ""
+    entry: str = ""
     path: Path | None = None
+
+    @property
+    def is_disabled(self) -> bool:
+        return self.status == "disabled"
+
+    @property
+    def has_screen(self) -> bool:
+        return bool(self.entry) and not self.is_disabled
 
 
 def validate_plugin_manifest(data: object) -> list[str]:
@@ -47,7 +56,26 @@ def validate_plugin_manifest(data: object) -> list[str]:
         allowed = ", ".join(sorted(ALLOWED_STATUSES))
         errors.append(f"status should be one of: {allowed}")
 
+    entry = str(data.get("entry") or "").strip()
+    if entry and entry_error(entry):
+        errors.append(entry_error(entry))
+
     return errors
+
+
+def entry_error(entry: str) -> str:
+    """Return an error for a malformed ``entry`` value, or "" when valid.
+
+    ``entry`` is ``<file>.py:<factory>`` relative to the plugin directory. It may
+    not leave the plugin directory.
+    """
+    file_part, _, factory = entry.partition(":")
+    if not file_part.endswith(".py") or not factory.isidentifier():
+        return "entry should look like: plugin.py:create_screen"
+    parts = Path(file_part).parts
+    if Path(file_part).is_absolute() or ".." in parts or file_part.startswith(("/", "\\")):
+        return "entry must stay inside the plugin directory"
+    return ""
 
 
 def load_plugin(plugin_dir: Path) -> Plugin | None:
@@ -78,6 +106,7 @@ def load_plugin(plugin_dir: Path) -> Plugin | None:
         icon=str(data.get("icon") or "").strip(),
         status=status,
         category=str(data.get("category") or "").strip(),
+        entry=str(data.get("entry") or "").strip(),
         path=plugin_dir,
     )
 
