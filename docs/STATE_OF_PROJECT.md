@@ -1,7 +1,7 @@
 # AEGIS OS
 # State of the Project
 
-Version: v0.25.0-alpha
+Version: v0.26.0-alpha
 Status: Living Document
 
 ---
@@ -59,6 +59,8 @@ Bootable: yes. Offline-first: yes. Cloud dependencies: none.
 - `aegis/messages.py` shared message board and outgoing queue service (Sprint 024).
 - Community profiles reorder Home and create starter folders; unit name; Setup plugin (Sprint 025).
 - Install Knowledge Packs from USB (content files only, previous version backed up) (Sprint 025).
+- Backup and restore operator data to USB with validated, non-destructive restore (Sprint 026).
+- Install script (any user/path, optional boot appliance) and data-preserving update script; CI on Python 3.11 and 3.13 (Sprint 026).
 
 ## Foundry
 
@@ -101,17 +103,21 @@ Bootable: yes. Offline-first: yes. Cloud dependencies: none.
 
 - Sprint 024: Meshtastic plugin (LoRa mesh: send queue, log received) and shared `aegis/messages.py`.
 
-- Sprint 025: Community Edition: profiles (Family, CERT, ARES, SAR, Vehicle), unit name, USB Knowledge Pack install (Setup plugin). **Current.**
+- Sprint 025: Community Edition: profiles (Family, CERT, ARES, SAR, Vehicle), unit name, USB Knowledge Pack install (Setup plugin).
+
+- Sprint 026: Release engineering: install/update scripts, USB backup and restore, CI, README and community documents. **Current.**
 
 ---
 
-# Current Sprint — Sprint 025
+# Current Sprint — Sprint 026
 
-Goal: let communities tailor AEGIS without modifying code.
+Goal: make AEGIS installable, updatable, recoverable, and contributable by others.
 
-Outcome: Plugins > Setup sets a unit name, applies a profile (Family, CERT, ARES, SAR, Vehicle) that reorders Home and creates starter Journal/Inventory categories, and installs Knowledge Packs from an `aegis-packs/` folder on a USB drive (content only; replaced packs backed up). Profiles are plain YAML in `profiles/`.
+Outcome: `scripts/install.sh` (with `--appliance`) and `scripts/update.sh`; Setup > Backup to USB / Restore from USB; GitHub Actions; rewritten README; CONTRIBUTING, SECURITY, CODE_OF_CONDUCT; `state/operator.json` untracked; medical disclaimer.
 
-Prior sprint (024): Meshtastic radio plugin.
+Open decisions for the owner: project license (code and content); flashable release image.
+
+Prior sprint (025): Community Edition.
 
 ---
 

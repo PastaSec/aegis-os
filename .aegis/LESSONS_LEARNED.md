@@ -65,3 +65,9 @@
 - Customization through plain YAML keeps communities in control and code untouched.
 - Anything copied from removable media is untrusted: allow-list file types, refuse symlinks and unsafe ids, back up before replacing.
 - Do the whole job or defer it: partial localization would be worse than none.
+
+## Sprint 026 — Release Engineering
+
+- Treat every archive from removable media as hostile: validate all members before writing anything.
+- Git-ignored but tracked files cause pull conflicts on every unit; untrack them with a migration path.
+- Generate per-install files from reference templates instead of editing the reference boot scripts.

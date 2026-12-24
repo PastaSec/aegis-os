@@ -3,6 +3,18 @@
 All notable changes to AEGIS OS. Versions follow the `VERSION` file.
 Sprint documents in `docs/SPRINT_*.md` hold full detail.
 
+## v0.26.0-alpha — Release Engineering (Sprint 026)
+
+### Added
+- `scripts/install.sh` and `scripts/update.sh`.
+- Backup and restore to USB (Setup plugin).
+- GitHub Actions CI; CONTRIBUTING, SECURITY, CODE_OF_CONDUCT.
+- Medical pack "Read First: Not Medical Advice".
+
+### Changed
+- README describes current capabilities.
+- `state/operator.json` is no longer tracked by git (update.sh preserves it).
+
 ## v0.25.0-alpha — Community Edition (Sprint 025)
 
 ### Added
