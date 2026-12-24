@@ -3,6 +3,13 @@
 All notable changes to AEGIS OS. Versions follow the `VERSION` file.
 Sprint documents in `docs/SPRINT_*.md` hold full detail.
 
+## v0.25.0-alpha — Community Edition (Sprint 025)
+
+### Added
+- Community profiles: Family, CERT, ARES / Ham, SAR, Vehicle (`profiles/*.yaml`), reorder Home and create starter folders.
+- Setup plugin: unit name, profile chooser, install Knowledge Packs from USB.
+- System screen shows unit name and profile.
+
 ## v0.24.0-alpha — Meshtastic Radio Plugin (Sprint 024)
 
 ### Added

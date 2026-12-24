@@ -59,3 +59,9 @@
 - Wrap third-party hardware libraries in one small adapter; test everything else with a fake.
 - Check library defaults that block (meshtastic waits 300 s); field equipment must stay responsive.
 - Verify an unfamiliar API against the installed package, not memory.
+
+## Sprint 025 — Community Edition
+
+- Customization through plain YAML keeps communities in control and code untouched.
+- Anything copied from removable media is untrusted: allow-list file types, refuse symlinks and unsafe ids, back up before replacing.
+- Do the whole job or defer it: partial localization would be worse than none.

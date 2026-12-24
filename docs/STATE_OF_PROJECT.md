@@ -1,7 +1,7 @@
 # AEGIS OS
 # State of the Project
 
-Version: v0.24.0-alpha
+Version: v0.25.0-alpha
 Status: Living Document
 
 ---
@@ -57,6 +57,8 @@ Bootable: yes. Offline-first: yes. Cloud dependencies: none.
 - Battery and free-storage readings on Hardware and in Diagnostics; `docs/HARDWARE_GUIDE.md` (Sprint 023).
 - Meshtastic plugin: sends the Communications queue over LoRa mesh and logs received texts; optional `.[radio]` install (Sprint 024).
 - `aegis/messages.py` shared message board and outgoing queue service (Sprint 024).
+- Community profiles reorder Home and create starter folders; unit name; Setup plugin (Sprint 025).
+- Install Knowledge Packs from USB (content files only, previous version backed up) (Sprint 025).
 
 ## Foundry
 
@@ -97,17 +99,19 @@ Bootable: yes. Offline-first: yes. Cloud dependencies: none.
 
 - Sprint 023: Search Everywhere (plugin search hook) and Hardware Platform (battery, storage, Hardware Guide).
 
-- Sprint 024: Meshtastic plugin (LoRa mesh: send queue, log received) and shared `aegis/messages.py`. **Current.**
+- Sprint 024: Meshtastic plugin (LoRa mesh: send queue, log received) and shared `aegis/messages.py`.
+
+- Sprint 025: Community Edition: profiles (Family, CERT, ARES, SAR, Vehicle), unit name, USB Knowledge Pack install (Setup plugin). **Current.**
 
 ---
 
-# Current Sprint — Sprint 024
+# Current Sprint — Sprint 025
 
-Goal: connect the Communications outgoing queue to an off-grid LoRa mesh.
+Goal: let communities tailor AEGIS without modifying code.
 
-Outcome: Plugins > Meshtastic connects to a USB radio, sends queued messages (oldest first, marked sent), broadcasts new messages (queued when offline), and logs received texts. Built against a simulated radio; the library API was verified against meshtastic 2.7.11. Message storage moved to `aegis/messages.py`.
+Outcome: Plugins > Setup sets a unit name, applies a profile (Family, CERT, ARES, SAR, Vehicle) that reorders Home and creates starter Journal/Inventory categories, and installs Knowledge Packs from an `aegis-packs/` folder on a USB drive (content only; replaced packs backed up). Profiles are plain YAML in `profiles/`.
 
-Prior sprint (023): search everywhere and hardware.
+Prior sprint (024): Meshtastic radio plugin.
 
 ---
 
