@@ -3,10 +3,13 @@ from textual.events import Key
 from textual.widgets import Static
 
 from aegis.core.router import Router
+from aegis.inventory import FIELD_NAMES, create_item, read_fields, set_field
 from aegis.inventory import categories as inventory_categories, items as inventory_items
+from aegis.journal import DEFAULT_CATEGORY, create_entry
 from aegis.journal import categories as journal_categories, entries as journal_entries
 from aegis.knowledge import load_document, load_packs
 from aegis.models.document_viewer import DocumentViewState
+from aegis.models.text_input import InputOutcome, TextInput
 from aegis.models.knowledge_navigator import navigator_entries, parent_path, root_path
 from aegis.plugin_host import PluginHost
 from aegis.plugins import discover_plugins
@@ -20,8 +23,19 @@ from aegis.operator import (
     toggle_favorite,
 )
 from aegis.screens.hardware import render_hardware_screen
-from aegis.screens.inventory import render_inventory_category_screen, render_inventory_item_screen, render_inventory_screen
-from aegis.screens.journal import render_journal_category_screen, render_journal_entry_screen, render_journal_screen
+from aegis.screens.inventory import (
+    render_inventory_category_screen,
+    render_inventory_field_screen,
+    render_inventory_item_screen,
+    render_inventory_new_screen,
+    render_inventory_screen,
+)
+from aegis.screens.journal import (
+    render_journal_category_screen,
+    render_journal_editor_screen,
+    render_journal_entry_screen,
+    render_journal_screen,
+)
 from aegis.screens.knowledge import (
     document_line_count,
     render_document_screen,
@@ -51,6 +65,9 @@ HOME_ITEMS = [
     "Plugins",
     "System",
 ]
+
+# Views where the keyboard types text instead of triggering shortcuts.
+TEXT_INPUT_VIEWS = {"search_input", "journal_editor", "inventory_field", "inventory_new"}
 
 
 class AegisDashboard(App):
@@ -109,6 +126,9 @@ class AegisDashboard(App):
 
         self.search_query = ""
         self.search_results = []
+        self.text_input = TextInput()
+        self.editing_category = DEFAULT_CATEGORY
+        self.editing_field = ""
         self.document_view = DocumentViewState()
 
     @property
@@ -173,13 +193,17 @@ class AegisDashboard(App):
             self.action_toggle_favorite()
             return
 
-        if self.view != "search_input":
+        if self.view not in TEXT_INPUT_VIEWS:
             return
 
-        # Search owns every key while typing. Without prevent_default the App
-        # bindings also fire: "q" would quit and Enter would open result 1.
+        # Text entry owns every key. Without prevent_default the App bindings
+        # also fire: "q" would quit and Enter would act on the next screen.
         event.stop()
         event.prevent_default()
+
+        if self.view != "search_input":
+            self.handle_text_key(event.key, event.character)
+            return
 
         if event.key == "enter":
             self.search_results = search_all(self.search_query)
@@ -199,6 +223,31 @@ class AegisDashboard(App):
         if len(event.character or "") == 1:
             self.search_query += event.character
             self.draw()
+
+    def start_text_input(self, view: str, text: str = "", multiline: bool = False) -> None:
+        self.text_input = TextInput(text=text, multiline=multiline)
+        self.navigate(view)
+
+    def handle_text_key(self, key: str, character: str | None) -> None:
+        outcome = self.text_input.handle_key(key, character)
+        if outcome == InputOutcome.SUBMIT:
+            self.submit_text_input()
+        if outcome != InputOutcome.NONE:
+            self.action_back()
+            return
+        self.draw()
+
+    def submit_text_input(self) -> None:
+        value = self.text_input.value
+        if not value:
+            return
+        if self.view == "journal_editor":
+            create_entry(self.editing_category, value)
+            self.journal_categories = journal_categories()
+        elif self.view == "inventory_field" and self.current_inventory_item:
+            set_field(self.current_inventory_item, self.editing_field, value)
+        elif self.view == "inventory_new" and self.current_inventory_category:
+            create_item(self.current_inventory_category, value)
 
     def action_back(self) -> None:
         if self.view == "document":
@@ -249,13 +298,15 @@ class AegisDashboard(App):
         if self.view == "favorites":
             return len(self.favorite_documents)
         if self.view == "journal":
-            return len(self.journal_categories)
+            return len(self.journal_categories) + 1
         if self.view == "journal_category" and self.current_journal_category:
-            return len(journal_entries(self.current_journal_category))
+            return len(journal_entries(self.current_journal_category)) + 1
         if self.view == "inventory":
             return len(self.inventory_categories)
         if self.view == "inventory_category" and self.current_inventory_category:
-            return len(inventory_items(self.current_inventory_category))
+            return len(inventory_items(self.current_inventory_category)) + 1
+        if self.view == "inventory_item":
+            return len(FIELD_NAMES)
         if self.view == "search_results":
             return len(self.search_results)
         if self.view == "plugin_list":
@@ -364,25 +415,41 @@ class AegisDashboard(App):
         elif self.view == "favorites" and self.favorite_documents:
             self.open_document(self.favorite_documents[self.selected])
 
-        elif self.view == "journal" and self.journal_categories:
-            self.current_journal_category = self.journal_categories[self.selected]
-            self.navigate("journal_category")
+        elif self.view == "journal":
+            if self.selected == 0:
+                self.editing_category = DEFAULT_CATEGORY
+                self.start_text_input("journal_editor", multiline=True)
+            elif self.journal_categories:
+                self.current_journal_category = self.journal_categories[self.selected - 1]
+                self.navigate("journal_category")
 
         elif self.view == "journal_category":
-            entries = journal_entries(self.current_journal_category)
-            if entries:
-                self.current_journal_entry = entries[self.selected]
-                self.navigate("journal_entry")
+            if self.selected == 0:
+                self.editing_category = self.current_journal_category
+                self.start_text_input("journal_editor", multiline=True)
+            else:
+                entries = journal_entries(self.current_journal_category)
+                if entries:
+                    self.current_journal_entry = entries[self.selected - 1]
+                    self.navigate("journal_entry")
 
         elif self.view == "inventory" and self.inventory_categories:
             self.current_inventory_category = self.inventory_categories[self.selected]
             self.navigate("inventory_category")
 
         elif self.view == "inventory_category":
-            items = inventory_items(self.current_inventory_category)
-            if items:
-                self.current_inventory_item = items[self.selected]
-                self.navigate("inventory_item")
+            if self.selected == 0:
+                self.start_text_input("inventory_new")
+            else:
+                items = inventory_items(self.current_inventory_category)
+                if items:
+                    self.current_inventory_item = items[self.selected - 1]
+                    self.navigate("inventory_item")
+
+        elif self.view == "inventory_item" and self.current_inventory_item:
+            self.editing_field = FIELD_NAMES[self.selected]
+            current = read_fields(self.current_inventory_item).get(self.editing_field, "")
+            self.start_text_input("inventory_field", text=current)
 
         elif self.view == "plugin_list" and self.plugins:
             self.current_plugin_session = self.plugin_host.open(self.plugins[self.selected])
@@ -441,7 +508,16 @@ class AegisDashboard(App):
             self.write(render_inventory_category_screen(self.current_inventory_category, self.selected))
 
         elif self.view == "inventory_item":
-            self.write(render_inventory_item_screen(self.current_inventory_item))
+            self.write(render_inventory_item_screen(self.current_inventory_item, self.selected))
+
+        elif self.view == "inventory_field":
+            self.write(render_inventory_field_screen(self.current_inventory_item, self.editing_field, self.text_input.text))
+
+        elif self.view == "inventory_new":
+            self.write(render_inventory_new_screen(self.current_inventory_category, self.text_input.text))
+
+        elif self.view == "journal_editor":
+            self.write(render_journal_editor_screen(self.editing_category, self.text_input.text))
 
         elif self.view == "search_input":
             self.write(render_search_input_screen(self.search_query))

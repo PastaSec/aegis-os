@@ -19,3 +19,20 @@ def isolated_operator_state(tmp_path, monkeypatch):
     monkeypatch.setattr(dashboard, "load_operator_state", lambda p=path: original_load(p))
     monkeypatch.setattr(dashboard, "save_operator_state", lambda state, p=path: original_save(state, p))
     return path
+
+
+@pytest.fixture(autouse=True)
+def isolated_field_data(tmp_path, monkeypatch):
+    """Run against copies of journal/ and inventory/ so tests never edit them."""
+    import shutil
+
+    import aegis.inventory as inventory
+    import aegis.journal as journal
+
+    journal_copy = tmp_path / "journal"
+    inventory_copy = tmp_path / "inventory"
+    shutil.copytree(journal.JOURNAL, journal_copy)
+    shutil.copytree(inventory.INVENTORY, inventory_copy)
+    monkeypatch.setattr(journal, "JOURNAL", journal_copy)
+    monkeypatch.setattr(inventory, "INVENTORY", inventory_copy)
+    return journal_copy, inventory_copy
