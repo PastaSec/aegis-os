@@ -51,3 +51,4 @@ state/settings.yaml
 state/pack-backups/
 state/restore-safety/
 state/plugins/
+hardware/**/stl/

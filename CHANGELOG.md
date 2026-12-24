@@ -7,6 +7,7 @@ Sprint documents in `docs/SPRINT_*.md` hold full detail.
 
 ### Added
 - Licensed under GPL-3.0-or-later (`LICENSE`).
+- `hardware/wrist-terminal/`: parametric 3D-printable forearm enclosure (Pi 3 + PiTFT, knob, buttons, status light, battery cradle). Draft, not yet test-printed.
 
 ## v0.26.0-alpha — Release Engineering (Sprint 026)
 

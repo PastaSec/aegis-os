@@ -143,6 +143,13 @@ use a stronger supply or shorter cable.
 
 ---
 
+# Enclosures
+
+`hardware/wrist-terminal/` is a parametric, 3D-printable forearm enclosure
+for the Raspberry Pi 3 and 2.8" PiTFT, with a rotary knob, four buttons, a
+status light, and a battery cradle (OpenSCAD). It is a first draft: measure
+your boards and print its fit test first. See its README.
+
 # Verifying a Build
 
 Open Plugins > Diagnostics. Expect OK or SKIP for Display, Power, Temp, Clock,
