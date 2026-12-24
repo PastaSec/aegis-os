@@ -211,6 +211,31 @@ Up/Down, Enter, Esc, /, R, and Q keep their standard meaning.
 
 ---
 
+# Background Work (v0.27)
+
+Slow work (scans, radio connects, downloads from USB) must not freeze the
+screen. Start an `aegis.jobs.Job` and show it with `plugin_kit.JobPage`:
+
+```python
+from aegis.jobs import Job
+from aegis.plugin_kit import JobPage
+
+JobPage("Ping", Job("Pinging router", lambda job: do_work(job)).start(),
+        saver=save_to_journal)
+```
+
+- The work function receives the job; long loops should check
+  `job.cancel_requested`, and commands should be run with
+  `aegis.nettools.run_command(..., job=job)` so Esc can kill them.
+- While the job runs, the page shows elapsed time; Esc cancels.
+- The result is shown as text, or as openable rows via `rows=`.
+- With `saver=`, S saves the result text (for example to the Journal).
+- Exceptions in the work are logged and shown as a friendly message.
+
+The Runtime redraws a plugin every 2 seconds while its screen's optional
+`is_live()` returns True (`PageStack` implements it from the top page's
+`live` attribute), and once more when it turns False.
+
 # Lifecycle and Failure Isolation
 
 - Discovery reads manifests only. No plugin code runs at startup.

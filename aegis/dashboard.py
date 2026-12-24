@@ -159,6 +159,13 @@ class AegisDashboard(App):
     def tick(self) -> None:
         if self.view == "home":
             self.draw()
+        elif self.view == "plugin" and self.current_plugin_session:
+            # Plugins showing background work (scans, radio) redraw while it runs,
+            # and once more when it finishes.
+            live = self.plugin_host.call(self.current_plugin_session, "is_live", default=False) is True
+            if live or getattr(self, "_plugin_was_live", False):
+                self.draw()
+            self._plugin_was_live = live
 
     def reload_home_items(self) -> None:
         """Home order follows the active community profile (never drops items)."""

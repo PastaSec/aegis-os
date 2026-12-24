@@ -190,6 +190,103 @@ class FormPage(Page):
         return "handled"
 
 
+RowList = list[tuple[str, Callable[[], "Page | None"]]]
+
+
+class JobPage(Page):
+    """Shows a background ``aegis.jobs.Job``: progress while it runs, then the result.
+
+    The result is shown as scrollable text, or as a list when ``rows`` turns it
+    into openable rows. ``summary`` turns a non-text result into text. With a
+    ``saver``, S saves the result text (for example to the Field Journal). Esc
+    while running cancels the job.
+    """
+
+    def __init__(self, title: str, job, summary: Callable[[object], str] | None = None,
+                 rows: Callable[[object], RowList] | None = None,
+                 saver: Callable[[str, str], str] | None = None) -> None:
+        self.title = title
+        self.job = job
+        self.summary = summary
+        self.rows_for = rows
+        self.saver = saver
+        self.notice = ""
+        self._text: str | None = None
+        self._rows: RowList | None = None
+
+    @property
+    def live(self) -> bool:
+        return self.job.running
+
+    @property
+    def footer(self) -> str:  # type: ignore[override]
+        if self.job.running:
+            return "Working...  Esc Cancel  Q Quit"
+        save = "  S Save" if self.saver else ""
+        return ("↑↓ Select  Enter Open" if self.rows() else "↑↓ Scroll") + save + "  Esc Back"
+
+    def status(self) -> str:
+        if self.job.running:
+            return f"{self.title} {self.job.elapsed}s"
+        return f"{self.title}: {self.notice}" if self.notice else self.title
+
+    def text(self) -> str:
+        if self._text is None and not self.job.running:
+            result = self.job.result
+            if self.job.error:
+                self._text = self.job.error
+            elif isinstance(result, str):
+                self._text = result
+            elif self.summary is not None:
+                self._text = self.summary(result)
+            else:
+                self._text = str(result)
+        return self._text or ""
+
+    def rows(self) -> RowList:
+        if self.job.running or self.rows_for is None or self.job.error or isinstance(self.job.result, str):
+            return []
+        if self._rows is None:
+            self._rows = self.rows_for(self.job.result)
+        return self._rows
+
+    def lines(self) -> list[str]:
+        return wrap_text(self.text()).split("\n")
+
+    def render(self, selected: int) -> str:
+        if self.job.running:
+            return escape_markup(wrap_text(f"{self.job.label}...\n\n{self.job.elapsed} s elapsed.\n\nEsc cancels."))
+        rows = self.rows()
+        if rows:
+            header = escape_markup(wrap_text(self.text())) if self.text() else ""
+            body = render_listbox([escape_markup(label) for label, _ in rows], selected)
+            return f"{header}\n\n{body}" if header else body
+        visible = self.lines()[selected : selected + TEXT_PAGE_HEIGHT]
+        return escape_markup("\n".join(visible))
+
+    def item_count(self) -> int:
+        if self.job.running:
+            return 0
+        rows = self.rows()
+        return len(rows) if rows else max(len(self.lines()) - TEXT_PAGE_HEIGHT + 1, 1)
+
+    def select(self, index: int) -> Page | None:
+        rows = self.rows()
+        return rows[index][1]() if 0 <= index < len(rows) else None
+
+    def handle_key(self, key: str, character: str | None) -> str | None:
+        if key == "escape" and self.job.running:
+            self.job.cancel()
+            return "pop"
+        if character in ("s", "S") and self.saver and not self.job.running:
+            text = self.text()
+            if self.rows():
+                text += "\n\n" + "\n".join(label for label, _ in self.rows())
+            self.notice = self.saver(self.title, text)
+            return "handled"
+        return None
+
+
 class PageStack:
     """The PluginScreen a kit-based plugin returns. Tracks selection per page."""
 
@@ -217,6 +314,10 @@ class PageStack:
 
     def refresh(self) -> None:
         self.top.on_resume()
+
+    def is_live(self) -> bool:
+        """True while the top page shows changing work (the Runtime redraws it)."""
+        return bool(getattr(self.top, "live", False))
 
     def select(self, index: int) -> None:
         if self.top.owns_keyboard:
