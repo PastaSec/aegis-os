@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aegis-os"
-version = "0.18.1a0"
+version = "0.19.0a0"
 description = "Autonomous Emergency & General Information System"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -26,6 +26,9 @@ dependencies = [
 foundry-pdf = [
     "pypdf"
 ]
+dev = [
+    "pytest"
+]
 
 [project.scripts]
 aegis = "aegis.app:main"
@@ -33,3 +36,7 @@ aegis = "aegis.app:main"
 [tool.setuptools.packages.find]
 include = ["aegis*"]
 exclude = ["assets*", "config*", "data*", "docs*", "logs*", "scripts*", "systemd*", "tests*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

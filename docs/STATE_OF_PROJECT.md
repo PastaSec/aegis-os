@@ -1,7 +1,7 @@
 # AEGIS OS
 # State of the Project
 
-Version: v0.18.1-alpha
+Version: v0.19.0-alpha
 Status: Living Document
 
 ---
@@ -43,6 +43,10 @@ Bootable: yes. Offline-first: yes. Cloud dependencies: none.
 - Metadata-first search: indexed metadata is searched before Markdown bodies are read (Sprint 016).
 - Knowledge search filters: `pack:`, `tag:`, `title:`, `body:`, `meta:` prefixes narrow results (Sprint 017).
 - Plugin framework: metadata model, `plugin.yaml` discovery, and a read-only System-screen registry (Sprint 018).
+- Plugin screens: lazy, guarded `entry` loading; Home > Plugins capability; failures logged to `logs/aegis.log`, never shown as tracebacks (Sprint 019).
+- Diagnostics plugin: plain-language checks for packs, indexes, storage, memory, temperature, power, PiTFT, clock, and network (Sprint 019).
+- Scrolling lists: menus longer than 8 rows scroll with a position line (Sprint 019).
+- Automated test suite in `tests/` (pytest, includes a headless Runtime walk) (Sprint 019).
 
 ## Foundry
 
@@ -72,24 +76,25 @@ Bootable: yes. Offline-first: yes. Cloud dependencies: none.
 - Sprint 016: Global Indexed Search (metadata-first search, deferred Markdown reads, identical results).
 - Sprint 017: Knowledge Search Filters (`pack:`/`tag:`/`title:`/`body:`/`meta:` prefixes; unfiltered search unchanged).
 - Sprint 018: Plugin Framework (metadata/discovery only; read-only System registry; no operational plugins).
-- Sprint 018.1: Stabilization (unique plugin ids, `VERSION` as single version source, stale-index guard, doc status cleanup). **Current.**
+- Sprint 018.1: Stabilization (unique plugin ids, `VERSION` as single version source, stale-index guard, doc status cleanup).
+- Sprint 019: Plugin screens and Diagnostics; list scrolling and search key fixes; in-repo test suite. **Current.**
 
 ---
 
-# Current Sprint — Sprint 018.1
+# Current Sprint — Sprint 019
 
-Goal: Fix defects found in a post-018 QA pass and align versioning and sprint
-documentation before Phase III operational plugins begin.
+Goal: Let plugins provide interactive screens without modifying the Runtime
+core, and ship the first operational plugin, Diagnostics.
 
-Outcome: duplicate plugin ids register once (first in directory order wins);
-the System screen reads its version from `VERSION` (falls back to `unknown`);
-Runtime loads any `docs/**/*.md` file missing from a stale `index.json` instead
-of hiding it; `VERSION` and `pyproject.toml` agree on v0.18.1-alpha; Sprint
-015–018 documents are marked Complete. No new capabilities, no boot-script,
-Foundry, or Knowledge Pack content changes.
+Outcome: plugins declare `entry: plugin.py:create_screen`; Runtime imports it
+only when the operator opens the plugin and guards every call, so a broken
+plugin shows `Plugin Unavailable` and AEGIS keeps running. Home gains a Plugins
+capability. Diagnostics reports plain-language checks. Defects fixed along the
+way: lists longer than 8 rows hid items (System was invisible on Home); typing
+`q` in Search quit AEGIS; Enter in Search skipped the results list.
 
-Prior sprint (018): Runtime discovers plugins under `plugins/` via `plugin.yaml`
-and lists them read-only on the System screen (`Plugins: N`).
+Prior sprint (018.1): stabilization of plugin ids, versioning, and stale
+indexes.
 
 ---
 

@@ -20,3 +20,12 @@
 - Keep one source of truth for the version (`VERSION`); never hardcode it in screens.
 - An index is a cache, not the contract: Runtime must never hide a document that exists on disk.
 - Mark sprint documents Complete in the same commit that finishes the sprint.
+
+## Sprint 019 — Plugin Screens and Diagnostics
+
+- Keep tests in the repository. Scratchpad QA scripts disappear; `tests/` is how the next contributor keeps main bootable.
+- Test with real key presses. Setting `app.selected` directly hid that only 8 of 9 Home rows rendered and that search keys leaked into App bindings.
+- In Textual, App bindings fire after `on_key`; a handler that consumes a key must call `event.prevent_default()` as well as `event.stop()`.
+- Tests must never write operator data; redirect state paths in `conftest.py`.
+- Guard plugin calls against `SystemExit`, not just `Exception`.
+- YAML turns unquoted `off`, `on`, `yes`, `no` into booleans; quote such ids.

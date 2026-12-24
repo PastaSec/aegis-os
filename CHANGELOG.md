@@ -1,0 +1,41 @@
+# Changelog
+
+All notable changes to AEGIS OS. Versions follow the `VERSION` file.
+Sprint documents in `docs/SPRINT_*.md` hold full detail.
+
+## v0.19.0-alpha — Plugin Screens and Diagnostics (Sprint 019)
+
+### Added
+- Plugin screens: a plugin may declare `entry: plugin.py:create_screen`. Runtime
+  loads it only when opened and guards every call; failures show
+  `Plugin Unavailable` and are logged to `logs/aegis.log`.
+- Home > Plugins capability listing installed plugins.
+- Diagnostics plugin: storage, memory, temperature, power/throttling, PiTFT
+  framebuffer, clock, network, Knowledge Packs, and index freshness checks.
+- `aegis/plugin_api.py` public plugin contract; `aegis/log.py` technical log.
+- In-repository test suite (`tests/`, `pip install -e ".[dev]"`, `pytest`).
+
+### Fixed
+- Lists longer than 8 rows hid entries; System was invisible on Home. Lists now
+  scroll and show a position line.
+- Typing `q` in Search quit AEGIS, and `r` refreshed mid-query.
+- Enter in Search opened the first result instead of showing the results list.
+- Search results were capped at 8.
+- Home showed `STATUS DEGRADED` on machines without a Pi power sensor.
+
+## v0.18.1-alpha — Stabilization (Sprint 018.1)
+- Unique plugin ids; `VERSION` is the single version source; Runtime loads
+  documents missing from a stale `index.json`.
+
+## v0.18.0-alpha — Plugin Framework (Sprint 018)
+- Plugin metadata, `plugin.yaml` discovery, read-only System screen registry.
+
+## v0.17.0-alpha and earlier
+- Sprint 017: Knowledge search filters (`pack:`, `tag:`, `title:`, `body:`, `meta:`).
+- Sprint 016: metadata-first indexed search.
+- Sprint 015: Foundry-generated Knowledge Pack indexes.
+- Sprint 012–014: recursive pack loading, Knowledge Navigator, Pack Manager.
+- Sprint 007–011.5: AEGIS Foundry, ingestion pipeline, PDF import, FEMA pack.
+- Sprint 005–006: Knowledge metadata, Operator Memory (recent, favorites, positions).
+- Sprint 001–004: modular architecture, themes, widgets, Field Document Viewer.
+- v0.1.0-alpha: appliance alpha with PiTFT support, boot splash, and autostart.
