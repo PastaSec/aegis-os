@@ -10,21 +10,17 @@ Plain files under ``comms/``:
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
-from datetime import datetime
 from pathlib import Path
 
 import yaml
 
-from aegis.knowledge import split_front_matter
+from aegis.messages import Message, load_messages, save_message, set_message_status
 from aegis.plugin_api import PluginContext
 from aegis.plugin_kit import FormField, FormPage, ListPage, MenuItem, MenuPage, Page, PageStack, TextPage
 
 
 CONTACT_FIELDS = ("name", "role", "phone", "radio", "notes")
 CONTACTS_HEADER = "# AEGIS emergency contacts. Plain YAML; edit here or from Communications.\n"
-MESSAGE_STATUSES = ("queued", "sent", "received", "note")
-MESSAGE_TIME_FORMAT = "%Y-%m-%d-%H%M%S"
 
 
 # ---------------------------------------------------------------- storage
@@ -64,70 +60,6 @@ def load_frequency_groups(ctx: PluginContext) -> tuple[str, list[dict]]:
     local = _read_yaml(comms_dir(ctx) / "frequencies.yaml")
     groups = [g for g in (local.get("groups") or []) + (reference.get("groups") or []) if isinstance(g, dict)]
     return str(reference.get("notice") or "").strip(), groups
-
-
-@dataclass
-class Message:
-    path: Path
-    status: str
-    subject: str
-    sender: str
-    recipient: str
-    time: str
-    body: str
-
-    @property
-    def label(self) -> str:
-        return f"[{self.status.upper()}] {self.subject}"
-
-
-def save_message(folder: Path, values: dict[str, str], status: str, now: datetime | None = None) -> Path:
-    now = now or datetime.now()
-    messages = folder / "messages"
-    messages.mkdir(parents=True, exist_ok=True)
-    path = messages / f"{now.strftime(MESSAGE_TIME_FORMAT)}.md"
-    counter = 2
-    while path.exists():
-        path = messages / f"{now.strftime(MESSAGE_TIME_FORMAT)}-{counter}.md"
-        counter += 1
-    meta = {
-        "type": "message",
-        "status": status,
-        "subject": values.get("subject", "").strip() or "(no subject)",
-        "from": values.get("from", "").strip(),
-        "to": values.get("to", "").strip(),
-        "time": now.isoformat(sep=" ", timespec="seconds"),
-    }
-    front = yaml.safe_dump(meta, sort_keys=False, allow_unicode=True)
-    path.write_text(f"---\n{front}---\n\n{values.get('message', '').strip()}\n", encoding="utf-8")
-    return path
-
-
-def load_messages(folder: Path) -> list[Message]:
-    messages = []
-    for path in sorted((folder / "messages").glob("*.md"), key=lambda p: p.stem, reverse=True):
-        try:
-            meta, body = split_front_matter(path.read_text(encoding="utf-8", errors="replace"))
-        except Exception:
-            continue
-        messages.append(Message(
-            path=path,
-            status=str(meta.get("status") or "note"),
-            subject=str(meta.get("subject") or path.stem),
-            sender=str(meta.get("from") or ""),
-            recipient=str(meta.get("to") or ""),
-            time=str(meta.get("time") or ""),
-            body=body.strip(),
-        ))
-    return messages
-
-
-def set_message_status(message: Message, status: str) -> None:
-    text = message.path.read_text(encoding="utf-8")
-    meta, body = split_front_matter(text)
-    meta["status"] = status
-    front = yaml.safe_dump(meta, sort_keys=False, allow_unicode=True)
-    message.path.write_text(f"---\n{front}---\n\n{body.strip()}\n", encoding="utf-8")
 
 
 # ---------------------------------------------------------------- pages
@@ -199,7 +131,6 @@ def message_page(message: Message) -> Page:
 
 def _mark_sent(message: Message) -> Page:
     set_message_status(message, "sent")
-    message.status = "sent"
     return TextPage("Marked Sent", f"{message.subject}\n\nStatus: sent", "Message Board")
 
 
