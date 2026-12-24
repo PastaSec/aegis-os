@@ -27,6 +27,7 @@ class Plugin:
     category: str = ""
     entry: str = ""
     capability: str = ""
+    search: str = ""
     path: Path | None = None
 
     @property
@@ -57,9 +58,10 @@ def validate_plugin_manifest(data: object) -> list[str]:
         allowed = ", ".join(sorted(ALLOWED_STATUSES))
         errors.append(f"status should be one of: {allowed}")
 
-    entry = str(data.get("entry") or "").strip()
-    if entry and entry_error(entry):
-        errors.append(entry_error(entry))
+    for key in ("entry", "search"):
+        value = str(data.get(key) or "").strip()
+        if value and entry_error(value):
+            errors.append(f"{key}: {entry_error(value)}")
 
     return errors
 
@@ -109,6 +111,7 @@ def load_plugin(plugin_dir: Path) -> Plugin | None:
         category=str(data.get("category") or "").strip(),
         entry=str(data.get("entry") or "").strip(),
         capability=str(data.get("capability") or "").strip().lower(),
+        search=str(data.get("search") or "").strip(),
         path=plugin_dir,
     )
 

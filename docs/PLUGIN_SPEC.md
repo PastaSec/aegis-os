@@ -1,7 +1,7 @@
 # AEGIS OS
 # Plugin Specification
 
-Version: v0.21.0-alpha
+Version: v0.23.0-alpha
 Status: Platform Contract
 
 ---
@@ -165,6 +165,27 @@ Optional since v0.21:
 
 `PluginContext.user_dir(name)` returns the operator data folder for the
 plugin (for example `comms/`), beside `journal/` and `inventory/`.
+
+# Search Hook
+
+Since v0.23 a plugin may join Universal Search by declaring:
+
+```yaml
+search: plugin.py:search
+```
+
+```python
+def search(ctx: PluginContext, query: str) -> list[dict]:
+    # each result: title, path (file to open), optional source, preview, line
+    return [{"title": "Poison Control", "path": "comms/contacts.yaml",
+             "source": "Contacts", "preview": "1-800-222-1222"}]
+```
+
+The Runtime calls it for unfiltered queries only (`pack:`, `tag:` and other
+filters stay Knowledge-only). Results show as `<Plugin>/<source>: <title>` and
+open the given file in the document viewer. A failing search is logged and
+skipped. Search imports the plugin module (once per run) even if its screen was
+never opened.
 
 # Plugin Kit
 

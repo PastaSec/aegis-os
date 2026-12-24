@@ -50,7 +50,7 @@ from aegis.screens.placeholder import render_placeholder_screen
 from aegis.screens.plugins import render_plugin_list_screen, render_plugin_screen
 from aegis.screens.search import render_search_input_screen, render_search_results_screen
 from aegis.screens.system import render_system_screen
-from aegis.search import search_all
+from aegis.search import parse_filter, search_all
 
 
 HOME_ITEMS = [
@@ -237,6 +237,8 @@ class AegisDashboard(App):
 
         if event.key == "enter":
             self.search_results = search_all(self.search_query)
+            if self.search_query.strip() and parse_filter(self.search_query).kind == "":
+                self.search_results += self.plugin_host.search(self.plugins, self.search_query.strip())
             self.replace_view("search_results")
             self.draw()
             return

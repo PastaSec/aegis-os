@@ -302,3 +302,15 @@ class Navigator:
 
 def create_screen(ctx: PluginContext) -> PageStack:
     return PageStack(Navigator(ctx).root())
+
+
+def search(ctx: PluginContext, query: str) -> list[dict]:
+    """Universal Search hook: waypoints whose name or notes contain ``query``."""
+    term = query.lower()
+    folder = ctx.user_dir("nav")
+    return [
+        {"title": wp["name"], "path": str(folder / "waypoints.yaml"), "source": "Waypoints",
+         "preview": geo.format_decimal(wp["point"])}
+        for wp in load_waypoints(folder)
+        if term in f"{wp['name']} {wp['notes']}".lower()
+    ]

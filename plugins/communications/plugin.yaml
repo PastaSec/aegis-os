@@ -7,3 +7,4 @@ status: available
 category: Communications
 capability: communications
 entry: plugin.py:create_screen
+search: plugin.py:search

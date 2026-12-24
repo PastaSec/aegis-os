@@ -9,7 +9,8 @@ from __future__ import annotations
 
 import importlib.util
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, Callable
 
 from aegis.knowledge import ROOT
@@ -52,8 +53,14 @@ def build_context(plugin: Plugin) -> PluginContext:
     )
 
 
-def _import_factory(plugin: Plugin) -> Callable[[PluginContext], Any]:
-    file_part, _, factory_name = plugin.entry.partition(":")
+def _module_name(plugin: Plugin, module_path) -> str:
+    base = MODULE_PREFIX + plugin.plugin_id.replace("-", "_")
+    return base if module_path.stem == "plugin" else f"{base}_{module_path.stem}"
+
+
+def _import_callable(plugin: Plugin, target: str) -> Callable[..., Any]:
+    """Import ``<file>.py:<name>`` from the plugin directory (reusing a loaded module)."""
+    file_part, _, factory_name = target.partition(":")
     plugin_dir = (plugin.path or ROOT / "plugins" / plugin.plugin_id).resolve()
     module_path = (plugin_dir / file_part).resolve()
     if plugin_dir not in module_path.parents:
@@ -61,7 +68,13 @@ def _import_factory(plugin: Plugin) -> Callable[[PluginContext], Any]:
     if not module_path.is_file():
         raise ImportError(f"entry file not found: {file_part}")
 
-    module_name = MODULE_PREFIX + plugin.plugin_id.replace("-", "_")
+    module_name = _module_name(plugin, module_path)
+    loaded = sys.modules.get(module_name)
+    if loaded is not None and getattr(loaded, "__file__", None) and Path(loaded.__file__).resolve() == module_path:
+        factory = getattr(loaded, factory_name, None)
+        if callable(factory):
+            return factory
+
     spec = importlib.util.spec_from_file_location(module_name, module_path)
     if spec is None or spec.loader is None:
         raise ImportError(f"cannot load {file_part}")
@@ -97,7 +110,7 @@ class PluginHost:
             session.error = "This plugin provides no screen."
         else:
             try:
-                session.screen = _import_factory(plugin)(build_context(plugin))
+                session.screen = _import_callable(plugin, plugin.entry)(build_context(plugin))
                 if not callable(getattr(session.screen, "render", None)):
                     raise TypeError("plugin screen has no render()")
             except PLUGIN_ERRORS as exc:
@@ -124,6 +137,31 @@ class PluginHost:
             return max(int(value or 0), 0)
         except (TypeError, ValueError):
             return 0
+
+    def search(self, plugins: list[Plugin], query: str) -> list[Any]:
+        """Collect search results from plugins that declare ``search``.
+
+        A failing plugin search is logged and skipped; it never breaks search.
+        """
+        from aegis.search import SearchResult
+
+        results: list[Any] = []
+        for plugin in plugins:
+            if not plugin.search or plugin.is_disabled:
+                continue
+            try:
+                found = _import_callable(plugin, plugin.search)(build_context(plugin), query) or []
+                for item in found:
+                    results.append(SearchResult(
+                        pack_name=f"{plugin.name}/{str(item.get('source') or plugin.name)}",
+                        document_title=str(item.get("title") or plugin.name),
+                        path=Path(item["path"]),
+                        line=int(item.get("line") or 1),
+                        preview=str(item.get("preview") or "")[:80],
+                    ))
+            except PLUGIN_ERRORS as exc:
+                log_exception(f"plugin {plugin.plugin_id} search failed", exc)
+        return results
 
     def reset(self) -> None:
         self._sessions.clear()

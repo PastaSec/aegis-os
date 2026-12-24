@@ -230,3 +230,20 @@ def create_screen(ctx: PluginContext) -> PageStack:
         MenuItem("Log Received Message", lambda: message_form(folder, "received")),
     ], intro=f"Outgoing queue: {queued}" if queued else "")
     return PageStack(root)
+
+
+def search(ctx: PluginContext, query: str) -> list[dict]:
+    """Universal Search hook: contacts and messages containing ``query``."""
+    term = query.lower()
+    folder = comms_dir(ctx)
+    results = []
+    for contact in load_contacts(folder):
+        if term in " ".join(contact.values()).lower():
+            results.append({"title": contact["name"], "path": str(folder / "contacts.yaml"),
+                            "source": "Contacts", "preview": f"{contact['phone']} {contact['role']}".strip()})
+    for message in load_messages(folder):
+        haystack = " ".join([message.subject, message.sender, message.recipient, message.body]).lower()
+        if term in haystack:
+            results.append({"title": message.subject, "path": str(message.path),
+                            "source": "Messages", "preview": message.body[:80]})
+    return results
