@@ -3,9 +3,12 @@
 All notable changes to AEGIS OS. Versions follow the `VERSION` file.
 Sprint documents in `docs/SPRINT_*.md` hold full detail.
 
-## Unreleased
+## v0.27.0-alpha — Net Tools (Sprint 027)
 
 ### Added
+- Net Tools plugin: network status, Wi-Fi and Bluetooth survey, USB devices, ping, traceroute, DNS, port check, subnet calculator, and authorized assessment (host discovery, port and service scans, security check, TLS and HTTP header checks, packet capture).
+- `aegis/jobs.py` and `plugin_kit.JobPage` for background work; the Runtime redraws live plugin pages.
+- `scripts/install.sh --nettools`.
 - Licensed under GPL-3.0-or-later (`LICENSE`).
 - `hardware/wrist-terminal/`: parametric 3D-printable forearm enclosure (Pi 3 + PiTFT, knob, buttons, status light, battery cradle). Draft, not yet test-printed.
 

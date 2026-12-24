@@ -71,3 +71,9 @@
 - Treat every archive from removable media as hostile: validate all members before writing anything.
 - Git-ignored but tracked files cause pull conflicts on every unit; untrack them with a migration path.
 - Generate per-install files from reference templates instead of editing the reference boot scripts.
+
+## Sprint 027 — Net Tools
+
+- Operator-typed targets go straight into command lines: validate them (no leading '-', no shell characters) and never use a shell.
+- Slow work needs a background job, visible progress, and a real cancel that kills the process.
+- Dual-use tools stay useful and trustworthy when scoped to assessment, gated by explicit authorization, and logged.

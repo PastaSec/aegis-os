@@ -26,6 +26,7 @@ rough edges. Field reports are welcome.
 | **Communications** | Emergency contacts, a frequency reference (NOAA weather, FRS/GMRS, MURS, CB, marine, amateur, aviation) with license notes, and message drafts. |
 | **Mesh radio** | Send and receive text over a Meshtastic LoRa radio on USB (optional). |
 | **Navigation** | Convert coordinates between decimal, DMS, UTM, and MGRS. Distance and bearing to saved waypoints, GPX import, and live GPS through gpsd. |
+| **Net Tools** | Network status, Wi-Fi and Bluetooth survey, ping, traceroute, DNS, port checks, subnet calculator. Authorized security assessment: host discovery, port and service scans, a plain-language security check, TLS and HTTP header checks, packet capture. Results save to the Journal. |
 | **Diagnostics** | Self-test of storage, temperature, power and undervoltage, battery, display, clock, network, and plugins. |
 | **Community setup** | Unit name and profiles (Family, CERT, ARES / Ham, SAR, Vehicle) that reorder Home and create starter categories. |
 | **Backup** | Back up and restore all operator data to a USB drive. Restore is validated and never deletes files. |
@@ -93,6 +94,9 @@ The repository has two systems:
   Call emergency services when you can.
 - Radio transmission rules depend on your license and country. The frequency
   reference notes license requirements; follow them.
+- Net Tools assessment features are for networks you own or are authorized
+  to test; AEGIS asks you to confirm and logs it. They do not exploit
+  anything.
 - Plugins are code. Install only plugins you trust. See [SECURITY.md](SECURITY.md).
 
 ## License

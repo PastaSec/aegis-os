@@ -1,7 +1,7 @@
 # AEGIS OS
 # State of the Project
 
-Version: v0.26.0-alpha
+Version: v0.27.0-alpha
 Status: Living Document
 
 ---
@@ -61,6 +61,8 @@ Bootable: yes. Offline-first: yes. Cloud dependencies: none.
 - Install Knowledge Packs from USB (content files only, previous version backed up) (Sprint 025).
 - Backup and restore operator data to USB with validated, non-destructive restore (Sprint 026).
 - Install script (any user/path, optional boot appliance) and data-preserving update script; CI on Python 3.11 and 3.13 (Sprint 026).
+- Net Tools plugin: network diagnostics and authorized security assessment with per-target confirmation and Journal export (Sprint 027).
+- Background jobs and JobPage: plugins run slow work without freezing the screen; Esc cancels (Sprint 027).
 
 ## Foundry
 
@@ -105,19 +107,19 @@ Bootable: yes. Offline-first: yes. Cloud dependencies: none.
 
 - Sprint 025: Community Edition: profiles (Family, CERT, ARES, SAR, Vehicle), unit name, USB Knowledge Pack install (Setup plugin).
 
-- Sprint 026: Release engineering: install/update scripts, USB backup and restore, CI, README and community documents. **Current.**
+- Sprint 026: Release engineering: install/update scripts, USB backup and restore, CI, README and community documents.
+
+- Sprint 027: Net Tools: network status, Wi-Fi/Bluetooth/USB survey, ping/trace/DNS/ports, authorized assessment (discovery, scans, security check, TLS/HTTP, capture); background jobs. **Current.**
 
 ---
 
-# Current Sprint — Sprint 026
+# Current Sprint — Sprint 027
 
-Goal: make AEGIS installable, updatable, recoverable, and contributable by others.
+Goal: a field network toolkit for networks the operator owns or is authorized to test.
 
-Outcome: `scripts/install.sh` (with `--appliance`) and `scripts/update.sh`; Setup > Backup to USB / Restore from USB; GitHub Actions; rewritten README; CONTRIBUTING, SECURITY, CODE_OF_CONDUCT; `state/operator.json` untracked; medical disclaimer.
+Outcome: Plugins > Net Tools: Network (status, Wi-Fi survey, Bluetooth, USB devices), Net Tools (ping, traceroute, DNS, port check, subnet calculator), Security Assessment (host discovery, port/service scan, security check with plain-language findings, TLS and HTTP header checks, packet capture). Assessment asks for YES per target and logs it. `install.sh --nettools` installs the programs and grants capabilities to nmap/tcpdump only. New reusable `aegis/jobs.py` and `plugin_kit.JobPage`.
 
-Open decisions for the owner: project license (code and content); flashable release image.
-
-Prior sprint (025): Community Edition.
+Prior sprint (026): Release Engineering.
 
 ---
 
