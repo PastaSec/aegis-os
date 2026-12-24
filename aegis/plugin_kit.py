@@ -65,7 +65,7 @@ class MenuPage(Page):
 
     def render(self, selected: int) -> str:
         body = render_listbox([escape_markup(item.label) for item in self.items], selected)
-        return f"{wrap_text(self.intro)}\n\n{body}" if self.intro else body
+        return f"{escape_markup(wrap_text(self.intro))}\n\n{body}" if self.intro else body
 
     def item_count(self) -> int:
         return len(self.items)
@@ -138,11 +138,13 @@ class FormPage(Page):
 
     owns_keyboard = True
 
-    def __init__(self, title: str, fields: list[FormField], on_submit: Callable[[dict[str, str]], None]) -> None:
+    def __init__(self, title: str, fields: list[FormField],
+                 on_submit: Callable[[dict[str, str]], "Page | None"]) -> None:
         self.title = title
         self.fields = fields
         self.on_submit = on_submit
         self.index = 0
+        self.result_page: Page | None = None
         self.input = TextInput()
         self._load_field()
 
@@ -182,7 +184,8 @@ class FormPage(Page):
                 self.index += 1
                 self._load_field()
                 return "handled"
-            self.on_submit({f.name: f.value for f in self.fields})
+            result = self.on_submit({f.name: f.value for f in self.fields})
+            self.result_page = result if isinstance(result, Page) else None
             return "pop"
         return "handled"
 
@@ -238,7 +241,10 @@ class PageStack:
     def handle_key(self, key: str, character: str | None) -> bool:
         result = self.top.handle_key(key, character)
         if result == "pop":
+            follow_up = getattr(self.top, "result_page", None)
             self.pop()
+            if isinstance(follow_up, Page):
+                self.push(follow_up)
             return True
         if result == "handled" or self.top.owns_keyboard:
             return True

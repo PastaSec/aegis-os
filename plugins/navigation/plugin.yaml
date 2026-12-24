@@ -1,0 +1,9 @@
+id: navigation
+name: Navigation
+version: 0.1.0
+description: Offline coordinates (decimal, DMS, UTM, MGRS), distance and bearing, waypoints, GPX files, and live GPS via gpsd.
+icon: NAV
+status: available
+category: Navigation
+capability: navigation
+entry: plugin.py:create_screen
