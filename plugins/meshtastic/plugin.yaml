@@ -1,0 +1,8 @@
+id: meshtastic
+name: Meshtastic
+version: 0.1.0
+description: Off-grid LoRa text messaging. Sends the Communications outgoing queue and logs received texts to the message board. Needs a Meshtastic radio on USB and the meshtastic Python package.
+icon: MESH
+status: available
+category: Communications
+entry: plugin.py:create_screen
