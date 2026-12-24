@@ -7,6 +7,7 @@ so an install can always be undone by moving the folder back.
 """
 from __future__ import annotations
 
+import os
 import re
 import shutil
 from dataclasses import dataclass
@@ -15,6 +16,7 @@ from pathlib import Path
 
 import yaml
 
+from aegis import backup as backup_service
 from aegis import settings as settings_service
 from aegis.plugin_api import PluginContext
 from aegis.plugin_kit import FormField, FormPage, ListPage, MenuItem, MenuPage, Page, PageStack, TextPage
@@ -115,6 +117,25 @@ def install_pack(pack: UsbPack, packs_dir: Path, backups_dir: Path, now: datetim
     return copied, skipped, backup
 
 
+def find_usb_drives(roots: list[Path] | None = None) -> list[Path]:
+    """Mounted removable drives: mount points one or two levels under the roots."""
+    drives = []
+    for root in roots if roots is not None else SCAN_ROOTS:
+        try:
+            children = sorted(c for c in root.iterdir() if c.is_dir())
+        except OSError:
+            continue
+        for child in children:
+            if os.path.ismount(child):
+                drives.append(child)
+                continue
+            try:
+                drives += sorted(g for g in child.iterdir() if g.is_dir() and os.path.ismount(g))
+            except OSError:
+                continue
+    return drives
+
+
 # ---------------------------------------------------------------- pages
 
 class Setup:
@@ -181,6 +202,48 @@ class Setup:
             return [(f"{p.name} ({p.pack_id})", lambda p=p: pack_page(p)) for p in find_usb_packs()]
         return ListPage("USB Packs", rows, empty=f"No packs found. Put packs in an {USB_FOLDER} folder on a USB drive. See USB Help.")
 
+    def backup_page(self) -> Page:
+        def drive_rows():
+            return [(str(drive), lambda d=drive: self._backup_to(d)) for d in find_usb_drives()]
+        return ListPage("Backup To", drive_rows, empty="No USB drive found. Plug one in and press R.")
+
+    def _backup_to(self, drive: Path) -> Page:
+        unit = settings_service.load_settings().unit_name
+        try:
+            info = backup_service.create_backup(self.ctx.root, drive / backup_service.BACKUP_FOLDER, unit)
+        except OSError as exc:
+            return TextPage("Backup Failed", f"Could not write to {drive} ({type(exc).__name__}).", "Backup")
+        text = (f"{info.path.name}\nFiles: {info.files}\nSize: {info.size_bytes // 1024} KB\n\n"
+                "Keep this drive somewhere safe.")
+        return TextPage("Backup Saved", text, "Backup")
+
+    def restore_page(self) -> Page:
+        def backup_page(archive: Path) -> Page:
+            try:
+                summary = backup_service.backup_summary(archive)
+            except backup_service.BackupError as exc:
+                return TextPage("Cannot Restore", str(exc), "Restore")
+            return MenuPage(archive.name, [MenuItem("Restore This Backup", lambda: self._restore(archive))],
+                            intro=f"Contains {summary}.\nCurrent data is backed up first; restore never deletes files.")
+
+        def rows():
+            archives = []
+            for drive in find_usb_drives():
+                archives += backup_service.list_backups(drive / backup_service.BACKUP_FOLDER)
+            return [(a.name, lambda a=a: backup_page(a)) for a in archives]
+        return ListPage("Backups", rows, empty="No AEGIS backups found on USB drives.")
+
+    def _restore(self, archive: Path) -> Page:
+        unit = settings_service.load_settings().unit_name
+        try:
+            restored, safety = backup_service.restore_backup(
+                archive, self.ctx.root, self.ctx.root / "state" / "restore-safety", unit)
+        except backup_service.BackupError as exc:
+            return TextPage("Restore Stopped", f"{exc}\n\nNothing was changed.", "Restore")
+        text = (f"Restored {restored} files.\nPrevious data saved as:\n"
+                f"state/restore-safety/{safety.path.name}\n\nPress R on Home to reload.")
+        return TextPage("Restored", text, "Restore")
+
     def root_page(self) -> Page:
         return SetupRoot(self)
 
@@ -193,6 +256,8 @@ class SetupRoot(MenuPage):
             MenuItem("Unit Name", setup.unit_name_form),
             MenuItem("Profile", setup.profiles_page),
             MenuItem("Install Packs from USB", setup.usb_page),
+            MenuItem("Backup to USB", setup.backup_page),
+            MenuItem("Restore from USB", setup.restore_page),
             MenuItem("USB Help", lambda: TextPage("USB Packs", USB_HELP, "Help")),
         ])
         self.on_resume()

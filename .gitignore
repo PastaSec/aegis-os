@@ -49,3 +49,5 @@ state/operator.json
 # Operator settings
 state/settings.yaml
 state/pack-backups/
+state/restore-safety/
+state/plugins/
