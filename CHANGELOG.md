@@ -3,6 +3,11 @@
 All notable changes to AEGIS OS. Versions follow the `VERSION` file.
 Sprint documents in `docs/SPRINT_*.md` hold full detail.
 
+## Unreleased
+
+### Added
+- Licensed under GPL-3.0-or-later (`LICENSE`).
+
 ## v0.26.0-alpha — Release Engineering (Sprint 026)
 
 ### Added

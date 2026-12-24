@@ -95,6 +95,17 @@ The repository has two systems:
   reference notes license requirements; follow them.
 - Plugins are code. Install only plugins you trust. See [SECURITY.md](SECURITY.md).
 
+## License
+
+AEGIS OS is free software under the
+[GNU General Public License v3.0 or later](LICENSE). You may use, study,
+share, and modify it. If you distribute a modified version, you must share its
+source under the same license.
+
+Knowledge Pack content is covered by the same license unless a pack states
+otherwise. Third-party material inside a pack keeps its original terms (for
+example, FEMA publications are US government works).
+
 ## Not goals
 
 AEGIS is not a desktop replacement, a media center, a cloud application, or

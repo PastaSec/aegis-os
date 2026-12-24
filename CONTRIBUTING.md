@@ -61,6 +61,12 @@ Safety-relevant content (medical, frequencies, procedures) must cite a source,
 note its limits, and be reviewed by someone qualified where possible. Mark
 uncertainty plainly; never guess.
 
+## License
+
+AEGIS OS is licensed under GPL-3.0-or-later (`LICENSE`). By contributing,
+you agree that your contribution is licensed the same way. Only contribute
+content you have the right to share, and cite its source.
+
 ## Security
 
 See `SECURITY.md`. Plugins are code: review any plugin before installing it.

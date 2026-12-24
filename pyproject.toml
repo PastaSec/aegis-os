@@ -8,6 +8,12 @@ version = "0.26.0a0"
 description = "Autonomous Emergency & General Information System"
 readme = "README.md"
 requires-python = ">=3.11"
+license = { text = "GPL-3.0-or-later" }
+classifiers = [
+    "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+]
 
 authors = [
     { name = "Ian Terry" }
