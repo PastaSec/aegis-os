@@ -1,7 +1,7 @@
 # AEGIS OS
 # State of the Project
 
-Version: v0.22.0-alpha
+Version: v0.23.0-alpha
 Status: Living Document
 
 ---
@@ -53,6 +53,8 @@ Bootable: yes. Offline-first: yes. Cloud dependencies: none.
 - Plugin kit (`aegis/plugin_kit.py`), capability routing from Home, plugin key handling (Sprint 021).
 - Navigation Capability (plugin): coordinate conversion (decimal, DMS, DDM, UTM, MGRS), distance and bearing, waypoints, GPX files, live GPS via gpsd (Sprint 022).
 - `aegis/geo.py` offline WGS84 geodesy service, validated against pyproj (Sprint 022).
+- Universal Search includes plugin data (contacts, messages, waypoints) via the plugin search hook (Sprint 023).
+- Battery and free-storage readings on Hardware and in Diagnostics; `docs/HARDWARE_GUIDE.md` (Sprint 023).
 
 ## Foundry
 
@@ -89,17 +91,19 @@ Bootable: yes. Offline-first: yes. Cloud dependencies: none.
 
 - Sprint 021: Communications Capability plugin (contacts, frequency reference, message board and queue); plugin kit and capability routing.
 
-- Sprint 022: Navigation Capability plugin (coordinates, UTM/MGRS, distance/bearing, waypoints, GPX, gpsd GPS); `aegis/geo.py`. **Current.**
+- Sprint 022: Navigation Capability plugin (coordinates, UTM/MGRS, distance/bearing, waypoints, GPX, gpsd GPS); `aegis/geo.py`.
+
+- Sprint 023: Search Everywhere (plugin search hook) and Hardware Platform (battery, storage, Hardware Guide). **Current.**
 
 ---
 
-# Current Sprint — Sprint 022
+# Current Sprint — Sprint 023
 
-Goal: replace the Navigation placeholder with offline navigation.
+Goal: make every capability searchable and add hardware awareness.
 
-Outcome: Home > Navigation opens the `navigation` plugin: Position (gpsd, optional), Convert Coordinate, Distance & Bearing, Waypoints (`nav/waypoints.yaml`), GPX Files (`nav/gpx/`). Coordinates are handled by `aegis/geo.py` (pure Python, validated against pyproj: UTM within 1 mm, MGRS identical).
+Outcome: plugins declare `search: plugin.py:search`; Universal Search shows Communications and Navigation results for unfiltered queries. Hardware shows battery and free storage; Diagnostics checks battery. `docs/HARDWARE_GUIDE.md` documents PiTFT buttons as arrow keys, a DS3231 clock, GPS, Meshtastic, and power.
 
-Prior sprint (021): Communications Capability.
+Prior sprint (022): Navigation Capability.
 
 ---
 

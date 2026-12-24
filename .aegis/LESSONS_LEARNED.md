@@ -47,3 +47,9 @@
 - Validate safety-relevant math against an independent library, then freeze reference values in tests.
 - MGRS truncates; a parsed reference should be the centre of its square so it converts back to itself.
 - Keep hardware optional: a capability should be fully useful without its sensor.
+
+## Sprint 023 — Search Everywhere and Hardware
+
+- Prefer stock Linux overlays (gpio-key) to custom drivers; zero code is the most reliable code.
+- When hardware facts vary by board revision, document how to confirm rather than asserting one answer.
+- A hang that does not reproduce still deserves a tripwire: faulthandler_timeout.

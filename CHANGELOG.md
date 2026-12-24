@@ -3,6 +3,13 @@
 All notable changes to AEGIS OS. Versions follow the `VERSION` file.
 Sprint documents in `docs/SPRINT_*.md` hold full detail.
 
+## v0.23.0-alpha — Search Everywhere and Hardware (Sprint 023)
+
+### Added
+- Universal Search includes Communications contacts and messages and Navigation waypoints (plugin `search` hook).
+- Battery and free-storage on the Hardware screen; Diagnostics battery check.
+- `docs/HARDWARE_GUIDE.md`: reference build, PiTFT buttons as arrow keys, RTC, GPS, Meshtastic, power.
+
 ## v0.22.0-alpha — Navigation Capability (Sprint 022)
 
 ### Added
