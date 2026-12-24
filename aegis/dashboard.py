@@ -167,7 +167,10 @@ class AegisDashboard(App):
         if self.view != "search_input":
             return
 
+        # Search owns every key while typing. Without prevent_default the App
+        # bindings also fire: "q" would quit and Enter would open result 1.
         event.stop()
+        event.prevent_default()
 
         if event.key == "enter":
             self.search_results = search_all(self.search_query)
@@ -245,7 +248,7 @@ class AegisDashboard(App):
         if self.view == "inventory_category" and self.current_inventory_category:
             return len(inventory_items(self.current_inventory_category))
         if self.view == "search_results":
-            return min(8, len(self.search_results))
+            return len(self.search_results)
         if self.view in ["hardware", "system", "placeholder"]:
             return 0
         return 0

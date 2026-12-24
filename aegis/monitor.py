@@ -50,7 +50,8 @@ def uptime() -> str:
 
 
 def readiness(state: SystemState) -> str:
-    if state.power not in ("OK", "Previous Undervoltage"):
+    # "n/a" means no Pi power sensor (desktop development), not a fault.
+    if state.power not in ("OK", "Previous Undervoltage", "n/a"):
         return "DEGRADED"
 
     if state.temp != "n/a":

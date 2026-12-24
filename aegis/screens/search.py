@@ -11,7 +11,7 @@ def render_search_input_screen(query: str) -> str:
 
 def render_search_results_screen(results: list[SearchResult], selected: int) -> str:
     items = []
-    for result in results[:8]:
+    for result in results:
         tags = " ".join(result.tags[:3]) if result.tags else ""
         suffix = f" [{tags}]" if tags else ""
         items.append(f"{result.pack_name}: {result.document_title}{suffix}")
