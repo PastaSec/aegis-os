@@ -1,0 +1,8 @@
+id: setup
+name: Setup
+version: 0.1.0
+description: Unit name, community profiles (Family, CERT, ARES, SAR, Vehicle), and installing Knowledge Packs from a USB drive.
+icon: SET
+status: available
+category: System
+entry: plugin.py:create_screen
