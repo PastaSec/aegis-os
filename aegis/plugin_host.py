@@ -20,6 +20,7 @@ from aegis.version import runtime_version
 
 
 PLUGIN_DATA_DIR = ROOT / "state" / "plugins"
+USER_ROOT = ROOT
 MODULE_PREFIX = "aegis_plugin_"
 
 # SystemExit is included: a plugin calling sys.exit() must not quit AEGIS.
@@ -47,6 +48,7 @@ def build_context(plugin: Plugin) -> PluginContext:
         data_dir=PLUGIN_DATA_DIR / plugin.plugin_id,
         root=ROOT,
         runtime_version=runtime_version(),
+        user_root=USER_ROOT,
     )
 
 

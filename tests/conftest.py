@@ -36,3 +36,19 @@ def isolated_field_data(tmp_path, monkeypatch):
     monkeypatch.setattr(journal, "JOURNAL", journal_copy)
     monkeypatch.setattr(inventory, "INVENTORY", inventory_copy)
     return journal_copy, inventory_copy
+
+
+@pytest.fixture(autouse=True)
+def isolated_user_root(tmp_path, monkeypatch):
+    """Plugins write operator data (comms/, nav/) under a temporary root."""
+    import shutil
+
+    import aegis.plugin_host as plugin_host
+
+    user_root = tmp_path / "user"
+    user_root.mkdir()
+    comms = plugin_host.ROOT / "comms"
+    if comms.exists():
+        shutil.copytree(comms, user_root / "comms")
+    monkeypatch.setattr(plugin_host, "USER_ROOT", user_root)
+    return user_root

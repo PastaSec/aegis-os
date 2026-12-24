@@ -26,6 +26,7 @@ class Plugin:
     status: str = DEFAULT_STATUS
     category: str = ""
     entry: str = ""
+    capability: str = ""
     path: Path | None = None
 
     @property
@@ -107,6 +108,7 @@ def load_plugin(plugin_dir: Path) -> Plugin | None:
         status=status,
         category=str(data.get("category") or "").strip(),
         entry=str(data.get("entry") or "").strip(),
+        capability=str(data.get("capability") or "").strip().lower(),
         path=plugin_dir,
     )
 

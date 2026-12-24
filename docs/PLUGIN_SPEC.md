@@ -1,7 +1,7 @@
 # AEGIS OS
 # Plugin Specification
 
-Version: v0.19.0-alpha
+Version: v0.21.0-alpha
 Status: Platform Contract
 
 ---
@@ -73,8 +73,13 @@ description: Field diagnostics and self-tests.
 icon: DIAG
 status: experimental
 category: Operations
+capability: ""
 entry: ""
 ```
+
+`capability` (v0.21) names a built-in Home capability the plugin provides:
+`communications` or `navigation`. Home opens the first plugin (by id) that
+declares it and has a screen; otherwise Home shows the placeholder.
 
 Allowed `status` values:
 
@@ -149,6 +154,33 @@ class MyScreen:
 def create_screen(ctx: PluginContext) -> MyScreen:
     return MyScreen(ctx)
 ```
+
+Optional since v0.21:
+
+- `handle_key(key: str, character: str | None) -> bool` — called for every
+  key while the plugin is open. Return `True` to consume it; the Runtime then
+  skips its own shortcut (so text entry can use `q`, `r`, Enter, and Esc).
+- `selection() -> int | None` — after `select` or `handle_key`, the Runtime
+  adopts the returned selected row (for plugins that change pages).
+
+`PluginContext.user_dir(name)` returns the operator data folder for the
+plugin (for example `comms/`), beside `journal/` and `inventory/`.
+
+# Plugin Kit
+
+Most plugins should build on `aegis/plugin_kit.py` instead of implementing the
+protocol by hand. A factory returns `PageStack(root_page)`:
+
+- `MenuPage(title, [MenuItem(label, open)], intro="")`
+- `ListPage(title, load)` — `load()` returns `[(label, open)]`, re-run when the
+  page is shown again.
+- `TextPage(title, text)` — wrapped, scrollable text.
+- `FormPage(title, [FormField(...)], on_submit)` — one field at a time; Enter
+  moves on, the last field submits; Esc cancels (single-line) or finishes
+  (multi-line note). Forms own the keyboard.
+
+Enter pushes the page an item opens; Esc pops back; Esc on the first page
+returns to the Runtime. See `plugins/communications/plugin.py`.
 
 Runtime draws the standard header, status line, dividers, and footer around
 the body, so every plugin looks like the rest of AEGIS. Keep body lines under

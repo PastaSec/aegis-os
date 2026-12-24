@@ -66,6 +66,9 @@ HOME_ITEMS = [
     "System",
 ]
 
+# Home items whose screens are provided by a plugin declaring the capability.
+CAPABILITY_ITEMS = {"Communications": "communications", "Navigation": "navigation"}
+
 # Views where the keyboard types text instead of triggering shortcuts.
 TEXT_INPUT_VIEWS = {"search_input", "journal_editor", "inventory_field", "inventory_new"}
 
@@ -187,7 +190,34 @@ class AegisDashboard(App):
         self.search_query = ""
         self.draw()
 
+    def capability_plugin(self, capability: str):
+        for plugin in self.plugins:
+            if plugin.capability == capability and plugin.has_screen:
+                return plugin
+        return None
+
+    def open_plugin(self, plugin) -> None:
+        self.current_plugin_session = self.plugin_host.open(plugin)
+        self.navigate("plugin")
+
+    def adopt_plugin_selection(self) -> None:
+        if self.current_plugin_session:
+            value = self.plugin_host.call(self.current_plugin_session, "selection", default=None)
+            if isinstance(value, int):
+                self.selected = value
+
     def on_key(self, event: Key) -> None:
+        if self.view == "plugin" and self.current_plugin_session:
+            consumed = self.plugin_host.call(
+                self.current_plugin_session, "handle_key", event.key, event.character, default=False
+            )
+            if consumed is True:
+                event.stop()
+                event.prevent_default()
+                self.adopt_plugin_selection()
+                self.draw()
+            return
+
         if self.view == "document" and event.key.lower() == "f":
             event.stop()
             self.action_toggle_favorite()
@@ -384,6 +414,8 @@ class AegisDashboard(App):
                 self.navigate("inventory")
             elif item == "Hardware":
                 self.navigate("hardware")
+            elif item in CAPABILITY_ITEMS and self.capability_plugin(CAPABILITY_ITEMS[item]):
+                self.open_plugin(self.capability_plugin(CAPABILITY_ITEMS[item]))
             elif item == "Plugins":
                 self.navigate("plugin_list")
             elif item == "System":
@@ -452,11 +484,11 @@ class AegisDashboard(App):
             self.start_text_input("inventory_field", text=current)
 
         elif self.view == "plugin_list" and self.plugins:
-            self.current_plugin_session = self.plugin_host.open(self.plugins[self.selected])
-            self.navigate("plugin")
+            self.open_plugin(self.plugins[self.selected])
 
         elif self.view == "plugin" and self.current_plugin_session:
             self.plugin_host.call(self.current_plugin_session, "select", self.selected)
+            self.adopt_plugin_selection()
 
         elif self.view == "search_results" and self.search_results:
             result = self.search_results[self.selected]

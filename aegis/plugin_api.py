@@ -19,6 +19,15 @@ class PluginContext:
     data_dir: Path
     root: Path
     runtime_version: str
+    user_root: Path | None = None
+
+    def user_dir(self, name: str) -> Path:
+        """Folder for operator data the plugin owns, e.g. ``comms/``.
+
+        Operator data lives beside journal/ and inventory/ so it is plain,
+        backed up together, and easy to edit over SSH.
+        """
+        return (self.user_root or self.root) / name
 
     def ensure_data_dir(self) -> Path:
         """Create and return the plugin's private, plain-file data folder."""
