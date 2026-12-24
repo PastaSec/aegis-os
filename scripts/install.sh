@@ -6,6 +6,7 @@
 #   git clone https://github.com/PastaSec/aegis-os.git ~/aegis-os
 #   cd ~/aegis-os && ./scripts/install.sh            # install the app
 #   ./scripts/install.sh --appliance                 # also start AEGIS on boot
+#   ./scripts/install.sh --nettools                  # add Net Tools programs
 #
 # Safe to re-run. It never edits /boot/firmware/config.txt; see
 # docs/HARDWARE_GUIDE.md for display and hardware settings.
@@ -14,6 +15,7 @@ set -euo pipefail
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 RUN_USER="${SUDO_USER:-$(id -un)}"
 APPLIANCE=0
+NETTOOLS=0
 TEMPLATE_DIR="/home/ianlwterry/cyberdeck/aegis-os"   # path baked into the reference unit
 LAUNCHER="/usr/local/bin/aegis-console"
 UNIT="/etc/systemd/system/aegis-console.service"
@@ -21,7 +23,8 @@ UNIT="/etc/systemd/system/aegis-console.service"
 for arg in "$@"; do
   case "$arg" in
     --appliance) APPLIANCE=1 ;;
-    -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
+    --nettools) NETTOOLS=1 ;;
+    -h|--help) sed -n '2,13p' "$0"; exit 0 ;;
     *) echo "Unknown option: $arg" >&2; exit 2 ;;
   esac
 done
@@ -51,6 +54,16 @@ if grep -qs "pitft" /boot/firmware/config.txt; then
 else
   echo "No PiTFT overlay in /boot/firmware/config.txt. AEGIS still runs over HDMI or SSH."
   echo "See docs/HARDWARE_GUIDE.md to enable the PiTFT."
+fi
+
+if [ "$NETTOOLS" -eq 1 ]; then
+  say "Installing Net Tools programs"
+  sudo apt-get install -y -qq nmap tcpdump traceroute bluez libcap2-bin
+  # Raw-network privileges for these two programs only, so AEGIS never runs
+  # as root. Any local user can then run nmap and tcpdump with them; see
+  # SECURITY.md. Undo with: sudo setcap -r "$(command -v nmap)" (and tcpdump).
+  sudo setcap cap_net_raw,cap_net_admin,cap_net_bind_service+eip "$(command -v nmap)"
+  sudo setcap cap_net_raw,cap_net_admin+eip "$(command -v tcpdump)"
 fi
 
 if [ "$APPLIANCE" -eq 1 ]; then

@@ -1,0 +1,8 @@
+id: nettools
+name: Net Tools
+version: 0.1.0
+description: Network status, Wi-Fi and Bluetooth survey, ping, traceroute, DNS, port checks, and authorized security assessment (host discovery, port and service scans, security check, TLS and HTTP checks, packet capture).
+icon: NET
+status: available
+category: Tools
+entry: plugin.py:create_screen
