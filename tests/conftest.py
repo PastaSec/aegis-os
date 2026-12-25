@@ -62,3 +62,24 @@ def isolated_settings(tmp_path, monkeypatch):
     path = tmp_path / "settings.yaml"
     monkeypatch.setattr(settings, "SETTINGS_PATH", path)
     return path
+
+
+@pytest.fixture(autouse=True)
+def isolated_log(tmp_path, monkeypatch):
+    """Technical log goes to a temporary file, never the unit's logs/aegis.log."""
+    import logging
+
+    import aegis.log as log
+
+    logger = logging.getLogger(log.LOGGER_NAME)
+    saved = list(logger.handlers)
+    for handler in saved:
+        logger.removeHandler(handler)
+    monkeypatch.setattr(log, "LOG_DIR", tmp_path / "logs")
+    monkeypatch.setattr(log, "LOG_FILE", tmp_path / "logs" / "aegis.log")
+    yield tmp_path / "logs" / "aegis.log"
+    for handler in list(logger.handlers):
+        logger.removeHandler(handler)
+        handler.close()
+    for handler in saved:
+        logger.addHandler(handler)
